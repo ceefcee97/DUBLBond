@@ -1,0 +1,146 @@
+# DUBLBond — Implementation status
+
+**Planning:** complete (nine confirmed phases; specification prepared).
+
+**Development:** M0 verified locally.
+
+**Current milestone:** M1.
+
+**Target:** v1.0.0 release candidate, owner-gated publication.
+
+This tracker records executed verification and open gates. Read `PLAN.md` for full requirements/gates and `AGENTS.md` for working rules.
+
+## Milestone summary
+
+| Milestone | Deliverable | Status | Gate evidence / commit |
+|---|---|---|---|
+| M0 | Repository, environment, critical feasibility spikes | Verified | Windows gates and six wheel-resolution checks passed. Local commit: Complete M0 repository and feasibility. |
+| M1 | Models, molecule builder and hard validation | Not started | — |
+| M2 | Direct generation on geometric fixtures | Not started | — |
+| M3 | SVG/raster preprocessing and graph construction | Not started | — |
+| M4 | First end-to-end converter and real examples | Not started | — |
+| M5 | Fragments, palettes and hybrid/scaffold modes | Not started | — |
+| M6 | Metrics, optimization and candidate ranking | Not started | — |
+| M7 | Full rendering and exports | Not started | — |
+| M8 | API, CLI, projects and libraries | Not started | — |
+| M9 | Offline GUI and graphical fragment editor | Not started | — |
+| M10 | Cross-platform integration and release candidate | Not started | — |
+
+## Task checklist
+
+### M0 — Repository and feasibility
+- [x] Inspect existing repository, Git state and available tools.
+- [x] Initialize package metadata, dependencies/lockfiles, license, docs skeleton, CI matrix and quality tools.
+- [x] Verify Python/platform wheel matrix; record actual versions.
+- [x] RDKit builder/ports/coordinates/H/stereo/export feasibility spike.
+- [x] Safe SVG and rasterizer/font/limits feasibility spike.
+- [x] Ketcher standalone offline draw/export/stable port mapping spike.
+- [x] Establish initial fixture generator and schema/ADR decisions.
+- [x] Execute milestone gate, record evidence and local commit.
+
+### M1 — Scientific foundation
+- [ ] Versioned config and typed models, coordinate transforms and stable IDs.
+- [ ] RDKit builder, hard validity, identity/stereo/charge/radical/palette constraints.
+- [ ] Structured diagnostics, serialization and deterministic seeds.
+- [ ] Positive, negative and property tests; gate and commit.
+
+### M2 — Direct generation
+- [ ] Manual geometric fixture builders and landmark-aware atom budget/placement.
+- [ ] Paths, loops, parallel edges, high-degree junction expansion and isolated features.
+- [ ] Connectivity modes and source provenance.
+- [ ] Real molecular examples; gate and commit.
+
+### M3 — Image ingestion and graph
+- [ ] Safe SVG native/fallback and raster PNG/JPEG centerline/contour.
+- [ ] Threshold/cleanup/gap repair, skeleton traversal comparison, normalized paths.
+- [ ] Multigraph intersections/alternatives, cycles/regions, topology-safe simplification.
+- [ ] Symmetry, importance overrides, candidate bridges, debug files.
+- [ ] ~50 original benchmark designs and raster variants, topology/security tests; gate and commit.
+
+### M4 — Working baseline
+- [ ] End-to-end image→valid molecule, basic Python and CLI generation.
+- [ ] SVG/PNG/SMILES/MOL/JSON real samples and visual review artifacts.
+- [ ] Baseline measurements and known limitations; gate and commit.
+
+### M5 — Fragment and hybrid engine
+- [ ] Curated library, custom templates, validated port assembly and alignment.
+- [ ] Linear linkers, ring/fused/junction choices, component bridges.
+- [ ] Outline/scaffold/hybrid, four builtin palettes, custom rules.
+- [ ] Multiple seeded candidates, informational plausibility; gate and commit.
+
+### M6 — Optimization
+- [ ] Standardized visual metrics and depiction/topology/symmetry scores.
+- [ ] Ranking, connectivity window, diversity and complexity tie policy.
+- [ ] Anchored coordinate refinement, validated edit operators, greedy/beam.
+- [ ] Presets, budget/cancellation, benchmark calibration and holdout results; gate and commit.
+
+### M7 — Rendering and exports
+- [ ] Art/conventional layouts, skeletal/condensed/expanded H, aromatic styles.
+- [ ] Styling, interactive IDs, overlays/error maps, PNG print/DPI.
+- [ ] All seven formats, V3000/V2000, identity/stereo/coordinate round-trip and batch export.
+- [ ] Rendering/export regressions and real artifacts; gate and commit.
+
+### M8 — API, CLI and projects
+- [ ] Public API and full CLI commands, config parity and batch/error behavior.
+- [ ] Versioned secure project archives, history/favorites, snapshots/recovery and local libraries.
+- [ ] Caching/invalidation, docs examples and core wheel smoke; gate and commit.
+
+### M9 — Offline graphical application
+- [ ] FastAPI security/routes, worker jobs/cancellation and partial results.
+- [ ] React create/prepare/generate/gallery/viewer/export workflows.
+- [ ] Ketcher full fragment editor and working port adapter, custom palette editor.
+- [ ] Project history/recovery, examples, bundled assets and complete offline E2E.
+- [ ] Fresh installed GUI wheel, security/accessibility checks; gate and commit.
+
+### M10 — Integration and release candidate
+- [ ] Full core/frontend/GUI/security tests and cross-platform/Python matrix.
+- [ ] Full benchmark report, real examples, runtime/RSS and limitations.
+- [ ] Wheel/sdist, fresh core/GUI pip installs and offline tests.
+- [ ] Full documentation, license notices, dependency audits and release notes.
+- [ ] Owner name/IP/publication checks and release approval checklist (no automatic publishing).
+- [ ] Verify final gate, build release candidate and local commit; document any pending owner/CI decisions.
+
+## Current task
+
+Implement M1. Begin with the versioned configuration and ordered graph, then build RDKit validation and run the scientific property and regression gates.
+
+## Verification log (append actual results)
+
+| Date | Milestone/task | Command / environment | Result | Artifact / commit |
+|---|---|---|---|---|
+| 2026-12-10 | M0 environment and wheel matrix | Windows x64 build 26300, Git 2.56.0, uv 0.12.13, CPython 3.12.14 and 3.13.5, Node 24.22.3, npm 11.17.0. `uv lock --check`; `uv export --locked --all-extras --no-emit-project --no-hashes` then `uv pip install --dry-run --only-binary :all: --python-platform TARGET --python-version VERSION` | Binary resolution succeeded for Windows x64, Linux x64 manylinux 2.28 and Apple Silicon, each with Python 3.12 and 3.13. Native Windows tests ran. Native Linux and macOS CI are pending. | `uv.lock`, `.github/workflows/ci.yml` |
+| 2026-12-10 | M0 Python tests and docs | `python -m pytest` on both Windows interpreters; `uv run --locked --no-sync ruff check .`; `uv run --locked --no-sync ruff format --check .`; `uv run --locked --no-sync mypy src/dublbond`; `uv run --locked --no-sync mkdocs build --strict` | 15 tests passed on each interpreter. Lint, formatting, typing and docs passed. | `tests/`, `site/` |
+| 2026-12-10 | M0 RDKit and raster | `python -m benchmarks.spikes.chemistry`; `python -m benchmarks.spikes.svg --font C:\Windows\Fonts\arial.ttf`; `python -m benchmarks.fixtures.generate` | RDKit 2026.09.3 and resvg-py 0.5.0 emitted real output. Two unsafe artistic MOL serializations changed the specified E/Z identity and were withheld. Both matching safe alternatives and SVG fallback/alpha/font evidence are saved. Five original fixtures produced reproducible manifest and SVG bytes. | `benchmarks/artifacts/m0/`, ADR 0002 |
+| 2026-12-10 | M0 frontend | `npm ci --ignore-scripts --no-audit --no-fund`; `npm run typecheck`; `npm run lint`; `npm run test`; `npm run build`; `npm run test:e2e` against the built preview | Three Vitest tests and two real Chromium tests passed. Canvas draw/edit, port mapping after reordering, stereo export/import, and loopback-only workflow verified. Vite reports a large embedded-WASM chunk. | `frontend/test-results/`, `frontend/dist/`, ADR 0001 |
+| 2026-12-10 | M0 distribution | `uv build --no-sources`; fresh `python -m pip install --only-binary=:all:` and isolated import for core and GUI-extra wheels under both supported Windows Python versions | Source and wheel built and inspected. Four Windows installs passed. The GUI extra smoke covered dependency and import separation. M9 owns the installed GUI application. License inventory captured 76 Python packages and 495 npm lock entries. | `dist/`, `benchmarks/artifacts/m0/dependency-licenses.json` |
+
+## Benchmark log
+
+No benchmark executed. Record dataset/manifest version, calibration/holdout split, scorer version, seed, preset/evaluation budget, CPU/RAM/OS/Python/dependency versions, per-image success and metrics, wall time and peak RSS. Link reports and generated samples in repository. Do not present proposed targets as measured outcomes.
+
+## Open feasibility questions and blockers
+
+M0 resolved the local feasibility questions above. Native Linux/macOS CI and later production gates remain open. Investigate the following as their milestones begin:
+
+- Cross-platform dependency and installed wheel compatibility (M0/M10).
+- Stable Ketcher port/atom selection mapping and fully offline WASM assets (M0/M9).
+- Safe SVG renderer, exact transforms and font behavior (M0/M3/M7).
+- Stereochemical serialization with arbitrary artistic coordinates (M0/M7).
+- Raster junction topology, tiny features and near-touch preservation (M3).
+- Chemical fragment matching, linear motif readability and budget-limited bridging (M5).
+- Metric calibration to human aesthetics, search scalability and diversity (M6).
+- Dense explicit H positioning and aromatic circles (M7).
+- Package-name/trademark availability, employer/IP obligations, owner approval before release (M10).
+
+## Decision records
+
+- [0001. Local build and editor feasibility](docs/decisions/0001-m0-build-and-editor.md)
+- [0002. Ordered molecular data and safe drawing exports](docs/decisions/0002-m0-coordinates-and-rendering.md)
+
+## Release authorization
+
+- [ ] Owner approves public GitHub release.
+- [ ] Owner approves TestPyPI/PyPI upload and name clearance.
+- [ ] Final test/benchmark and cross-platform status reviewed.
+
+All publication steps are intentionally unchecked and require explicit approval.

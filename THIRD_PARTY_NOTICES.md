@@ -1,0 +1,13 @@
+# Third-party notices
+
+DUBLBond uses dependencies distributed under their own licenses. The dependency source packages and installed Python distributions carry their own license terms. This inventory will expand as distribution assets are added.
+
+| Component | License | Upstream |
+| --- | --- | --- |
+| RDKit and its PyPI wheel packaging | BSD-3-Clause and MIT | [RDKit license](https://github.com/rdkit/rdkit/blob/master/license.txt), [PyPI packaging license](https://github.com/kuelumbus/rdkit-pypi/blob/master/LICENSE.md) |
+| resvg-py | MIT | [Project metadata](https://pypi.org/project/resvg-py/) |
+| Ketcher | Apache-2.0 | [License](https://github.com/epam/ketcher/blob/master/LICENSE) |
+| Indigo | Apache-2.0 | [License](https://github.com/epam/Indigo/blob/master/LICENSE) |
+| React | MIT | [License](https://github.com/facebook/react/blob/main/LICENSE) |
+
+The frontend feasibility spike is separate from the M0 Python wheel. Bundled frontend, WASM, and font licenses must accompany any wheel that distributes those assets.

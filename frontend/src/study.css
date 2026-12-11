@@ -1,0 +1,64 @@
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: #152433;
+  font:
+    15px/1.4 system-ui,
+    sans-serif;
+}
+
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 1rem;
+}
+
+main > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.editor {
+  height: 490px;
+  border: 1px solid #a1adba;
+  background: white;
+}
+
+.fragment-controls {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.actions,
+.outputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.outputs > label {
+  flex: 1 1 18rem;
+}
+
+.fragment-controls label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.fragment-controls label > textarea,
+.fragment-controls label > input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.actions > button {
+  padding: 0.4rem 0.75rem;
+}

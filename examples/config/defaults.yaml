@@ -1,0 +1,45 @@
+schema_version: 1
+preprocessing:
+  tracing_mode: centerline
+  detail_level: 0.8
+  threshold_method: otsu
+  polarity: auto
+  noise_removal: conservative
+  gap_repair: false
+  svg_strategy: native_with_raster_fallback
+geometry:
+  crossing_policy: connected_with_alternatives
+  preserve_topology: true
+  protect_landmarks: true
+  detect_symmetry: true
+  generate_bridge_candidates: true
+  importance_overrides: {}
+generation:
+  mode: hybrid
+  palette: mixed_organic
+  molecular_resolution: 0.6
+  max_heavy_atoms: 250
+  connectivity: prefer_connected
+  num_candidates: 20
+  random_seed: 42
+  prefer_linear_motifs: true
+optimization:
+  effort: standard
+  optimize_coordinates: true
+  weights: {visual_similarity: 0.70, depiction_quality: 0.20, topology_preservation: 0.05, symmetry_preservation: 0.05, chemical_plausibility: 0.00}
+  connectivity_preference_window: 3.0
+  diversity: both
+rendering:
+  layout: artistic
+  atom_display: skeletal
+  aromatic_style: kekule
+  color_scheme: monochrome
+  background: white
+  padding: 0.10
+export:
+  formats: [svg, png, mol, smiles]
+  molfile_version: V3000
+  dpi: 300
+  include_metadata: false
+  explicit_hydrogens: false
+debug: false
