@@ -1,19 +1,31 @@
 """Command-line entry point for the working DUBLBond baseline."""
 
 import json
+import signal
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event, current_thread, main_thread
 from typing import Annotated, cast
 
 import typer
 
 from . import __version__
 from .api import GenerationResult, generate
+from .cli_stages import fragments_cli, palettes_cli, stages
 from .config import Config, load_config
+from .fragments import FragmentTemplate
+from .libraries import PALETTES, Palette, builtin_fragments
+from .local_library import LocalLibrary
 from .models import Diagnostic
 from .output import EXTENSIONS, MoleculeExportError, MoleculeFormat, artwork_bytes, molecule_bytes
+from .projects import new_project, save_project
 
 app = typer.Typer(help="Convert line art to validated molecular artwork.", no_args_is_help=True)
+app.add_typer(stages)
+app.add_typer(fragments_cli, name="fragments")
+app.add_typer(palettes_cli, name="palettes")
 
 
 @app.command("version")
@@ -91,6 +103,49 @@ def _save_new(output: Path, payloads: dict[str, bytes]) -> None:
         raise
 
 
+@contextmanager
+def _interruptible() -> Iterator[Event]:
+    cancelled = Event()
+    if current_thread() is not main_thread():
+        yield cancelled
+        return
+    original = signal.getsignal(signal.SIGINT)
+
+    def interrupt(_signum: int, _frame: object) -> None:
+        if cancelled.is_set():
+            raise KeyboardInterrupt
+        cancelled.set()
+
+    signal.signal(signal.SIGINT, interrupt)
+    try:
+        yield cancelled
+    finally:
+        signal.signal(signal.SIGINT, original)
+
+
+def _library_inputs(
+    options: Config, directory: Path | None, requested: list[str]
+) -> tuple[Palette | None, tuple[FragmentTemplate, ...]]:
+    library = LocalLibrary(directory)
+    chosen_palette = None
+    identifiers = set(requested)
+    if options.generation.palette not in PALETTES:
+        item = library.get("palettes", options.generation.palette)
+        if not isinstance(item, Palette):
+            raise ValueError("Expected a local palette.")
+        chosen_palette = item
+        identifiers.update(item.allowed_fragments or ())
+    custom = []
+    if identifiers:
+        stock = {item.template.id for item in builtin_fragments()}
+        for identifier in sorted(identifiers - stock):
+            fragment = library.get("fragments", identifier)
+            if not isinstance(fragment, FragmentTemplate):
+                raise ValueError("Expected a local fragment.")
+            custom.append(fragment)
+    return chosen_palette, tuple(custom)
+
+
 @app.command("generate")
 def generate_command(
     image: Annotated[Path, typer.Argument(exists=True, dir_okay=False)],
@@ -112,6 +167,9 @@ def generate_command(
     ] = None,
     debug: Annotated[bool | None, typer.Option("--debug/--no-debug")] = None,
     json_summary: Annotated[bool, typer.Option("--json")] = False,
+    project: Annotated[Path | None, typer.Option("--project")] = None,
+    library: Annotated[Path | None, typer.Option("--library")] = None,
+    fragments: Annotated[list[str] | None, typer.Option("--fragment")] = None,
 ) -> None:
     """Generate a valid direct molecule and write its requested export formats."""
     try:
@@ -138,6 +196,7 @@ def generate_command(
         if debug is not None:
             values["debug"] = debug
         config = Config.model_validate(values)
+        custom_palette, custom_fragments = _library_inputs(config, library, fragments or [])
     except (ValueError, OSError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(2) from exc
@@ -147,7 +206,15 @@ def generate_command(
             output.parent.mkdir(parents=True, exist_ok=True)
             with TemporaryDirectory(prefix=".dublbond-debug-", dir=output.parent) as directory:
                 temporary = Path(directory)
-                result = generate(image, config=config, debug_directory=temporary)
+                with _interruptible() as cancelled:
+                    result = generate(
+                        image,
+                        config=config,
+                        debug_directory=temporary,
+                        cancellation=cancelled.is_set,
+                        palette=custom_palette,
+                        fragments=custom_fragments,
+                    )
                 payloads, export_diagnostics = _payloads(result, image.stem)
                 payloads.update(
                     (f"{image.stem}-debug/{path.name}", path.read_bytes())
@@ -156,9 +223,18 @@ def generate_command(
                 )
                 _save_new(output, payloads)
         else:
-            result = generate(image, config=config)
+            with _interruptible() as cancelled:
+                result = generate(
+                    image,
+                    config=config,
+                    cancellation=cancelled.is_set,
+                    palette=custom_palette,
+                    fragments=custom_fragments,
+                )
             payloads, export_diagnostics = _payloads(result, image.stem)
             _save_new(output, payloads)
+        if project is not None:
+            save_project(new_project(image.read_bytes(), result, title=image.stem), project)
     except (ValueError, OSError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
@@ -199,6 +275,8 @@ def generate_command(
             typer.echo(item.message, err=True)
         if smiles:
             typer.echo(smiles)
+    if result.search is not None and result.search.termination == "cancelled":
+        raise typer.Exit(130)
     if result.status == "partial":
         raise typer.Exit(3)
     if candidate is None:

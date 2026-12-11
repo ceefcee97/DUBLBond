@@ -30,6 +30,7 @@ def ordered_edits(candidate: Outline, policy: MoleculePolicy, iteration: int) ->
     graph = candidate.molecule.graph
     frozen = _frozen(candidate)
     trace_bonds = {item for trace in candidate.edge_traces.values() for item in trace.bond_ids}
+    historical_bonds = {item for change in candidate.changes for item in change.bond_ids}
     attached: dict[str, list[BondSpec]] = {atom.id: [] for atom in graph.atoms}
     proposals: list[Edit] = []
     stereo_atoms = {atom.id for atom in graph.atoms if atom.chirality != "unspecified"}
@@ -41,6 +42,7 @@ def ordered_edits(candidate: Outline, policy: MoleculePolicy, iteration: int) ->
         attached[bond.end].append(bond)
         if (
             bond.id in trace_bonds
+            and bond.id not in historical_bonds
             and bond.order == "single"
             and ":" not in bond.id
             and stereo_atoms.isdisjoint((bond.start, bond.end))
@@ -62,6 +64,7 @@ def ordered_edits(candidate: Outline, policy: MoleculePolicy, iteration: int) ->
             proposals.append(("heteroatom", atom.id))
         if len(incident) == 2 and all(
             bond.id in trace_bonds
+            and bond.id not in historical_bonds
             and bond.order == "single"
             and stereo_atoms.isdisjoint((bond.start, bond.end))
             for bond in incident

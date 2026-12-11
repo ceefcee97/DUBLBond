@@ -12,11 +12,14 @@ if TYPE_CHECKING:
     from .api import export_batch as export_batch
     from .api import export_molecule as export_molecule
     from .api import generate as generate
+    from .api import load_project as load_project
+    from .api import new_project as new_project
     from .api import optimize_candidates as optimize_candidates
     from .api import preprocess_image as preprocess_image
     from .api import rank_candidates as rank_candidates
     from .api import render_molecule as render_molecule
     from .api import rerank_candidates as rerank_candidates
+    from .api import save_project as save_project
     from .api import score_candidate as score_candidate
     from .api import validate_molecule as validate_molecule
 
@@ -26,6 +29,9 @@ _RUNTIME_API = {
     "export_batch",
     "export_molecule",
     "generate",
+    "load_project",
+    "new_project",
+    "save_project",
     "preprocess_image",
     "score_candidate",
     "rank_candidates",
@@ -58,6 +64,9 @@ __all__ = [
     "export_batch",
     "export_molecule",
     "generate",
+    "load_project",
+    "new_project",
+    "save_project",
     "preprocess_image",
     "score_candidate",
     "rank_candidates",

@@ -5,7 +5,7 @@ import json
 from dataclasses import asdict
 from math import dist
 from pathlib import Path
-from typing import Literal
+from typing import Literal, NotRequired, TypedDict
 
 import resvg_py
 from PIL import Image
@@ -27,6 +27,17 @@ EXTENSIONS = {
     "cxsmiles": "cxsmiles",
     "json": "json",
 }
+
+
+class FileExport(TypedDict):
+    file: str
+    success: bool
+    error: NotRequired[str]
+
+
+class BatchExport(TypedDict):
+    schema_version: int
+    items: list[FileExport]
 
 
 class MoleculeExportError(ValueError):
@@ -295,14 +306,14 @@ def export_batch(
     *,
     rendering: RenderingSettings | None = None,
     export: ExportSettings | None = None,
-) -> dict[str, object]:
+) -> BatchExport:
     """Export selected candidates independently and report each completed or failed file."""
     directory.mkdir(parents=True, exist_ok=True)
     manifest = directory / "export-manifest.json"
     if manifest.exists():
         raise FileExistsError("An export manifest already exists in the selected directory.")
     style = _style(rendering, None)
-    items = []
+    items: list[FileExport] = []
     for index, candidate in enumerate(candidates, start=1):
         for format in formats:
             name = f"candidate-{index:03}.{EXTENSIONS[format]}"
@@ -316,7 +327,7 @@ def export_batch(
                 items.append({"file": name, "success": False, "error": str(exc)})
             else:
                 items.append({"file": name, "success": True})
-    report = {"schema_version": 1, "items": items}
+    report: BatchExport = {"schema_version": 1, "items": items}
     _write_new(
         directory / "export-manifest.json", (json.dumps(report, indent=2) + "\n").encode("utf-8")
     )

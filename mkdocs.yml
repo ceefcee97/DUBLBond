@@ -2,3 +2,4 @@ site_name: DUBLBond
 docs_dir: docs
 nav:
   - Development: development.md
+  - Projects and local libraries: projects.md

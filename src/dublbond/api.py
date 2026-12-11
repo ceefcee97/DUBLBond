@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Literal
 
 from .budget import Budget, resolve_effort
+from .cache import PreparationCache
 from .chemistry import validate_molecule as validate_molecule
 from .config import Config
 from .fragments import FragmentTemplate, compile_fragment
@@ -21,6 +22,9 @@ from .output import export_molecule as export_molecule
 from .output import render_molecule as render_molecule
 from .preprocessing import preprocess_image as preprocess_image
 from .preprocessing.models import GeometryDocument
+from .projects import load_project as load_project
+from .projects import new_project as new_project
+from .projects import save_project as save_project
 from .scoring import rank_candidates as rank_candidates
 from .scoring import rerank_candidates as rerank_candidates
 from .scoring import score_candidate as score_candidate
@@ -40,6 +44,8 @@ class GenerationResult:
     candidates: tuple[Outline, ...]
     diagnostics: tuple[Diagnostic, ...]
     search: SearchSummary | None = None
+    palette_snapshot: Palette | None = None
+    fragment_snapshots: tuple[FragmentTemplate, ...] = ()
 
     @property
     def best_candidate(self) -> Outline | None:
@@ -56,6 +62,7 @@ def generate(
     fragments: tuple[FragmentTemplate, ...] = (),
     optimize: bool = True,
     cancellation: Callable[[], bool] | None = None,
+    cache: PreparationCache | None = None,
 ) -> GenerationResult:
     """Convert SVG, PNG, or JPEG line art into validated candidate structures."""
     config = config if config is not None else Config()
@@ -72,8 +79,11 @@ def generate(
     if len(ids) != len(set(ids)):
         raise ValueError("Fragment IDs must be unique across built-in and supplied templates.")
     debug = debug_directory if config.debug else None
-    document = preprocess_image(source, config.preprocessing, debug_directory=debug)
-    geometry = build_geometry_graph(document, config.geometry)
+    if cache is not None and debug is None:
+        document, geometry = cache.prepare(source, config)
+    else:
+        document = preprocess_image(source, config.preprocessing, debug_directory=debug)
+        geometry = build_geometry_graph(document, config.geometry)
     if debug is not None:
         write_geometry_debug(geometry, debug)
     diagnostics = list(document.diagnostics)
@@ -120,6 +130,10 @@ def generate(
                 code=budget.reason or "budget", message="Generation returned a partial result."
             )
         )
+    used = {name for candidate in candidates for name in candidate.fragment_ids}
+    snapshots = tuple(
+        item.template for item in (*custom, *stock) if item in custom or item.template.id in used
+    )
     return GenerationResult(
         "partial" if partial else "completed",
         config,
@@ -128,4 +142,6 @@ def generate(
         candidates,
         tuple(diagnostics),
         search,
+        selected,
+        snapshots,
     )

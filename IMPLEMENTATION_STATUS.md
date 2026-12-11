@@ -2,9 +2,9 @@
 
 **Planning:** complete (nine confirmed phases; specification prepared).
 
-**Development:** M0 through M7 verified locally.
+**Development:** M0 through M8 verified locally.
 
-**Current milestone:** M8.
+**Current milestone:** M9.
 
 **Target:** v1.0.0 release candidate, owner-gated publication.
 
@@ -21,8 +21,8 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 | M4 | First end-to-end converter and real examples | Verified | 18/18 supported example runs, fresh offline wheel smoke. Local commit: 48619e5. |
 | M5 | Fragments, palettes and hybrid/scaffold modes | Verified | 42 curated templates, four palettes, and three seeded strategies. Local commit: 4a1e152. |
 | M6 | Metrics, optimization and candidate ranking | Verified | 124 tests per interpreter and positive held-out median. Local commit: e7f56e1. |
-| M7 | Full rendering and exports | Verified | Seven formats, 130 tests per Windows Python. Local commit: Complete M7 rendering and verified exports. |
-| M8 | API, CLI, projects and libraries | Not started | — |
+| M7 | Full rendering and exports | Verified | Seven formats, 130 tests per Windows Python. Local commit: 0e62a57. |
+| M8 | API, CLI, projects and libraries | Verified | 141 tests per Windows Python and fresh offline core wheel. Local commit: Complete M8 projects, libraries and CLI. |
 | M9 | Offline GUI and graphical fragment editor | Not started | — |
 | M10 | Cross-platform integration and release candidate | Not started | — |
 
@@ -81,9 +81,9 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 - [x] Rendering/export regressions and real artifacts; gate and commit.
 
 ### M8 — API, CLI and projects
-- [ ] Public API and full CLI commands, config parity and batch/error behavior.
-- [ ] Versioned secure project archives, history/favorites, snapshots/recovery and local libraries.
-- [ ] Caching/invalidation, docs examples and core wheel smoke; gate and commit.
+- [x] Public API and full CLI commands, config parity and batch/error behavior.
+- [x] Versioned secure project archives, history/favorites, snapshots/recovery and local libraries.
+- [x] Caching/invalidation, docs examples and core wheel smoke; gate and commit.
 
 ### M9 — Offline graphical application
 - [ ] FastAPI security/routes, worker jobs/cancellation and partial results.
@@ -102,7 +102,7 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 
 ## Current task
 
-Implement M8 project archive round-trips, local libraries and recovery, and complete Python/CLI parity.
+Implement M9 loopback-only FastAPI workspaces, one cancellable generation job, and the bundled local browser interface.
 
 ## Verification log (append actual results)
 
@@ -127,6 +127,8 @@ Implement M8 project archive round-trips, local libraries and recovery, and comp
 | 2026-12-11 | M6 scoring and optimization | `python -m pytest -q` on Windows Python 3.12.14 and 3.13.5, Ruff and mypy; `python -m benchmarks.optimization --output benchmarks/artifacts/m6/comparison-final.json`. | 124 tests passed per interpreter. Compared direct, coordinates only, greedy, beam, and hybrid/beam on 13 originals. Median held-out improvements over direct were +5.35, +5.42, +5.42 and +5.35 points respectively. Verified score bounds, source-frame comparison, pure reranking, shared budgets, partial cancellation, and deterministic repeats. | `benchmarks/artifacts/m6/comparison-final.json` |
 
 | 2026-12-11 | M7 rendering and export | Cumulative Windows CPython 3.12.14 and 3.13.5 pytest, Ruff and mypy. `python -m benchmarks.export_evidence --output benchmarks/artifacts/m7/verified`. | 130 tests passed on each Python. Verified all seven formats, atom-mapped CXSMILES, stereo-safe MOL failure and conventional recovery, isotope-preserving explicit H, 1,200×600 transparent output at 300 dpi, aromatic circle fallback, file-level batch outcomes and multi-record SDF. Visually inspected adjacent labels, aromatic ring and expanded H output. | `benchmarks/artifacts/m7/verified/` |
+
+| 2026-12-11 | M8 project archives and CLI | Windows Python 3.12.14 and 3.13.5 pytest, Ruff and mypy. `uv build --no-sources --offline` and fresh core-wheel CLI `doctor`, `generate --project`, `render`, and `export`. | 141 tests passed on each Python. Verified portable history, favorites, layout and identities after reopen; malformed manifests, unsafe paths and altered payloads rejected. Verified local library snapshots, recovery, selective cache invalidation, and CLI reranking and batch partial results. The installed core produced a saved butterfly project and six reopened exports. | `benchmarks/artifacts/m8/` |
 
 ## Benchmark log
 
