@@ -16,6 +16,7 @@ from .graph_builder import build_geometry_graph as build_geometry_graph
 from .libraries import PALETTES, Palette, builtin_fragments
 from .models import Diagnostic
 from .output import export_artwork as export_artwork
+from .output import export_batch as export_batch
 from .output import export_molecule as export_molecule
 from .output import render_molecule as render_molecule
 from .preprocessing import preprocess_image as preprocess_image

@@ -26,3 +26,5 @@
 
 - M6 troubleshooting. The repeatability test compared RDKit wrapper addresses rather than molecule data. Changed value equality to use the ordered graph and validation data. Search now keeps expected rejected trial diagnostics out of ordinary CLI output and counts the trials in its ledger.
 - 00:04 CST. Both Windows Python suites passed 124 tests. The held-out hybrid/beam median improved by 5.35 points over the direct comparator. Saved measured scores, evaluation counts, timings and peak RSS under benchmarks/artifacts/m6.
+- M7 troubleshooting. Initial expanded artwork inherited RDKit hydrogen bond lengths much longer than the normalized heavy bonds. Scaled only the newly placed hydrogens to the displayed heavy-atom length and repeated the identity and geometry checks. Corrected the embedded Telex font identifier after RDKit reported a fallback.
+- 00:14 CST. Verified 130 tests per interpreter, plus the final targeted rendering recheck. Saved all seven formats, independent artistic and conventional coordinates, a multi-record SDF, transparent print output, and expanded and aromatic visual samples under benchmarks/artifacts/m7/verified.

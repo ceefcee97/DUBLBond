@@ -9,6 +9,7 @@ from .models import AtomSpec, BondSpec, OrderedGraph
 if TYPE_CHECKING:
     from .api import build_geometry_graph as build_geometry_graph
     from .api import export_artwork as export_artwork
+    from .api import export_batch as export_batch
     from .api import export_molecule as export_molecule
     from .api import generate as generate
     from .api import optimize_candidates as optimize_candidates
@@ -22,6 +23,7 @@ if TYPE_CHECKING:
 _RUNTIME_API = {
     "build_geometry_graph",
     "export_artwork",
+    "export_batch",
     "export_molecule",
     "generate",
     "preprocess_image",
@@ -53,6 +55,7 @@ __all__ = [
     "load_config",
     "build_geometry_graph",
     "export_artwork",
+    "export_batch",
     "export_molecule",
     "generate",
     "preprocess_image",

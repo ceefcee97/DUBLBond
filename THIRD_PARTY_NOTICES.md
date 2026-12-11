@@ -9,5 +9,7 @@ DUBLBond uses dependencies distributed under their own licenses. The dependency 
 | Ketcher | Apache-2.0 | [License](https://github.com/epam/ketcher/blob/master/LICENSE) |
 | Indigo | Apache-2.0 | [License](https://github.com/epam/Indigo/blob/master/LICENSE) |
 | React | MIT | [License](https://github.com/facebook/react/blob/main/LICENSE) |
+| Telex Regular embedded in RDKit | SIL Open Font License 1.1 | [Telex notice](https://github.com/rdkit/rdkit/blob/master/Data/Fonts/telex_font_license.txt) |
+| Roboto Regular embedded in RDKit | Apache-2.0 | [Roboto notice](https://github.com/rdkit/rdkit/blob/master/Data/Fonts/roboto_regular_license.txt) |
 
 The frontend feasibility spike is separate from the M0 Python wheel. Bundled frontend, WASM, and font licenses must accompany any wheel that distributes those assets.

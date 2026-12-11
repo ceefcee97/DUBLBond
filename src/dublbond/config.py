@@ -11,7 +11,7 @@ from pydantic import Field, PositiveInt, model_validator
 from yaml.nodes import MappingNode
 from yaml.tokens import AliasToken, AnchorToken
 
-from .models import Connectivity, SchemaModel, SchemaVersion, StableId
+from .models import Connectivity, Element, SchemaModel, SchemaVersion, StableId
 
 type UnitInterval = Annotated[float, Field(ge=0.0, le=1.0)]
 type Seed = Annotated[int, Field(ge=0, lt=2**64)]
@@ -117,7 +117,24 @@ class RenderingSettings(SchemaModel):
     aromatic_style: Literal["kekule", "circle"] = "kekule"
     color_scheme: Literal["monochrome", "element", "custom"] = "monochrome"
     background: str = "white"
-    padding: UnitInterval = 0.10
+    padding: Annotated[float, Field(ge=0, lt=0.5)] = 0.10
+    line_width: Annotated[float, Field(gt=0, le=20)] = 2.0
+    multiple_bond_spacing: Annotated[float, Field(gt=0, le=1)] = 0.15
+    font: Literal["telex", "roboto"] = "telex"
+    font_size: Annotated[int, Field(ge=6, le=160)] | None = None
+    element_colors: dict[Element, str] = Field(default_factory=dict)
+    bond_color: str | None = None
+    title: Annotated[str, Field(max_length=160)] | None = None
+    include_formula: bool = False
+    include_smiles: bool = False
+
+
+class PrintSize(SchemaModel):
+    """Exact output dimensions in inches or centimeters."""
+
+    width: Annotated[float, Field(gt=0)]
+    height: Annotated[float, Field(gt=0)]
+    unit: Literal["in", "cm"] = "in"
 
 
 class ExportSettings(SchemaModel):
@@ -130,9 +147,37 @@ class ExportSettings(SchemaModel):
         "smiles",
     )
     molfile_version: Literal["V3000", "V2000"] = "V3000"
-    dpi: PositiveInt = 300
+    dpi: Annotated[int, Field(ge=1, le=109_092_169)] = 300
+    width_pixels: PositiveInt | None = None
+    height_pixels: PositiveInt | None = None
+    print_size: PrintSize | None = None
     include_metadata: bool = False
     explicit_hydrogens: bool = False
+
+    def dimensions(self) -> tuple[int, int]:
+        """Resolve pixels and enforce the full output canvas limit before allocation."""
+        if self.print_size is not None:
+            if self.width_pixels is not None or self.height_pixels is not None:
+                raise ValueError("Choose pixel dimensions or print dimensions.")
+            factor = self.dpi if self.print_size.unit == "in" else self.dpi / 2.54
+            width, height = (
+                round(self.print_size.width * factor),
+                round(self.print_size.height * factor),
+            )
+        elif self.width_pixels is not None and self.height_pixels is not None:
+            width, height = self.width_pixels, self.height_pixels
+        elif self.width_pixels is not None or self.height_pixels is not None:
+            raise ValueError("Both pixel dimensions are required.")
+        else:
+            width, height = 640, 640
+        if min(width, height) < 1 or width * height > 100_000_000:
+            raise ValueError("Artwork must have a positive canvas of at most 100 megapixels.")
+        return width, height
+
+    @model_validator(mode="after")
+    def check_dimensions(self) -> Self:
+        self.dimensions()
+        return self
 
 
 class Config(SchemaModel):

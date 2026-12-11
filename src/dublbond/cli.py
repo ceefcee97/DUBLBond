@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Annotated
+from typing import Annotated, cast
 
 import typer
 
@@ -11,7 +11,7 @@ from . import __version__
 from .api import GenerationResult, generate
 from .config import Config, load_config
 from .models import Diagnostic
-from .output import MoleculeExportError, artwork_bytes, molecule_bytes
+from .output import EXTENSIONS, MoleculeExportError, MoleculeFormat, artwork_bytes, molecule_bytes
 
 app = typer.Typer(help="Convert line art to validated molecular artwork.", no_args_is_help=True)
 
@@ -32,32 +32,45 @@ def _payloads(
     outputs = {}
     diagnostics = []
     for format in settings.export.formats:
+        suffix = EXTENSIONS[format]
         if format in {"svg", "png"}:
-            outputs[f"{name}.{format}"] = artwork_bytes(
-                candidate, format, layout=settings.rendering.layout, dpi=settings.export.dpi
+            outputs[f"{name}.{suffix}"] = artwork_bytes(
+                candidate,
+                format,
+                settings=settings.rendering,
+                dpi=settings.export.dpi,
+                dimensions=settings.export.dimensions(),
             )
-        elif format in {"mol", "smiles", "json"}:
-            suffix = "smi" if format == "smiles" else format
+        else:
             try:
                 outputs[f"{name}.{suffix}"] = molecule_bytes(
                     candidate,
-                    format,
+                    cast(MoleculeFormat, format),
                     layout=settings.rendering.layout,
                     molfile_version=settings.export.molfile_version,
+                    explicit_hydrogens=settings.export.explicit_hydrogens,
+                    include_metadata=settings.export.include_metadata,
                 )
             except MoleculeExportError as exc:
-                if format != "mol" or settings.rendering.layout != "artistic":
+                if (
+                    format not in {"mol", "sdf", "cxsmiles"}
+                    or settings.rendering.layout != "artistic"
+                ):
                     raise
-                filename = f"{name}.conventional.mol"
-                outputs[filename] = molecule_bytes(candidate, "mol", layout="conventional")
+                filename = f"{name}.conventional.{suffix}"
+                outputs[filename] = molecule_bytes(
+                    candidate,
+                    format,
+                    layout="conventional",
+                    explicit_hydrogens=settings.export.explicit_hydrogens,
+                    include_metadata=settings.export.include_metadata,
+                )
                 diagnostics.append(
                     Diagnostic(
-                        code="artistic_mol_unavailable",
-                        message=f"{exc} Saved the verified conventional MOL as {filename}.",
+                        code="artistic_structure_unavailable",
+                        message=f"{exc} Saved the verified conventional structure as {filename}.",
                     )
                 )
-        else:
-            raise ValueError(f"Output format {format} requires a later export milestone.")
     return outputs, tuple(diagnostics)
 
 
@@ -125,17 +138,6 @@ def generate_command(
         if debug is not None:
             values["debug"] = debug
         config = Config.model_validate(values)
-        if (
-            config.rendering.atom_display != "skeletal"
-            or config.rendering.aromatic_style != "kekule"
-        ):
-            raise ValueError(
-                "The direct baseline supports skeletal rendering with Kekulé notation."
-            )
-        if set(config.export.formats) - {"svg", "png", "mol", "smiles", "json"}:
-            raise ValueError("The baseline supports SVG, PNG, MOL, SMILES, and JSON output.")
-        if config.export.explicit_hydrogens:
-            raise ValueError("Explicit-hydrogen export requires the full export milestone.")
     except (ValueError, OSError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(2) from exc

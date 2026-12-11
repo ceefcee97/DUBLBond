@@ -2,9 +2,9 @@
 
 **Planning:** complete (nine confirmed phases; specification prepared).
 
-**Development:** M0 through M6 verified locally.
+**Development:** M0 through M7 verified locally.
 
-**Current milestone:** M7.
+**Current milestone:** M8.
 
 **Target:** v1.0.0 release candidate, owner-gated publication.
 
@@ -20,8 +20,8 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 | M3 | SVG/raster preprocessing and graph construction | Verified | 46/46 known SVG topologies, 72/72 clean raster cases. Local commit: ada06ad. |
 | M4 | First end-to-end converter and real examples | Verified | 18/18 supported example runs, fresh offline wheel smoke. Local commit: 48619e5. |
 | M5 | Fragments, palettes and hybrid/scaffold modes | Verified | 42 curated templates, four palettes, and three seeded strategies. Local commit: 4a1e152. |
-| M6 | Metrics, optimization and candidate ranking | Verified | 124 tests per interpreter and positive held-out median. Local commit: Complete M6 scoring and bounded optimization. |
-| M7 | Full rendering and exports | Not started | — |
+| M6 | Metrics, optimization and candidate ranking | Verified | 124 tests per interpreter and positive held-out median. Local commit: e7f56e1. |
+| M7 | Full rendering and exports | Verified | Seven formats, 130 tests per Windows Python. Local commit: Complete M7 rendering and verified exports. |
 | M8 | API, CLI, projects and libraries | Not started | — |
 | M9 | Offline GUI and graphical fragment editor | Not started | — |
 | M10 | Cross-platform integration and release candidate | Not started | — |
@@ -75,10 +75,10 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 - [x] Presets, budget/cancellation, benchmark calibration and holdout results; gate and commit.
 
 ### M7 — Rendering and exports
-- [ ] Art/conventional layouts, skeletal/condensed/expanded H, aromatic styles.
-- [ ] Styling, interactive IDs, overlays/error maps, PNG print/DPI.
-- [ ] All seven formats, V3000/V2000, identity/stereo/coordinate round-trip and batch export.
-- [ ] Rendering/export regressions and real artifacts; gate and commit.
+- [x] Art/conventional layouts, skeletal/condensed/expanded H, aromatic styles.
+- [x] Styling, interactive IDs, overlays/error maps, PNG print/DPI.
+- [x] All seven formats, V3000/V2000, identity/stereo/coordinate round-trip and batch export.
+- [x] Rendering/export regressions and real artifacts; gate and commit.
 
 ### M8 — API, CLI and projects
 - [ ] Public API and full CLI commands, config parity and batch/error behavior.
@@ -102,7 +102,7 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 
 ## Current task
 
-Implement M7 rendering controls, complete chemical and artwork exports, visual checks, and serialization verification.
+Implement M8 project archive round-trips, local libraries and recovery, and complete Python/CLI parity.
 
 ## Verification log (append actual results)
 
@@ -125,6 +125,8 @@ Implement M7 rendering controls, complete chemical and artwork exports, visual c
 | 2026-12-10 | M5 fragment engine | Windows Python 3.12.14 and 3.13.5 pytest, Ruff and mypy. `python -m benchmarks.fragment_evidence --output benchmarks/artifacts/m5/final` and actual Typer fallback smoke. | 117 tests passed per interpreter. All 42 templates attached and sanitized. Verified multi-bond caps, selected atom stereo, repeated instances, custom inclusion and restrictions, all three seeded modes, and five real example sets. The peptide example retained its artistic SVG and verified conventional MOL. | `benchmarks/artifacts/m5/final/`, ADR 0006 |
 
 | 2026-12-11 | M6 scoring and optimization | `python -m pytest -q` on Windows Python 3.12.14 and 3.13.5, Ruff and mypy; `python -m benchmarks.optimization --output benchmarks/artifacts/m6/comparison-final.json`. | 124 tests passed per interpreter. Compared direct, coordinates only, greedy, beam, and hybrid/beam on 13 originals. Median held-out improvements over direct were +5.35, +5.42, +5.42 and +5.35 points respectively. Verified score bounds, source-frame comparison, pure reranking, shared budgets, partial cancellation, and deterministic repeats. | `benchmarks/artifacts/m6/comparison-final.json` |
+
+| 2026-12-11 | M7 rendering and export | Cumulative Windows CPython 3.12.14 and 3.13.5 pytest, Ruff and mypy. `python -m benchmarks.export_evidence --output benchmarks/artifacts/m7/verified`. | 130 tests passed on each Python. Verified all seven formats, atom-mapped CXSMILES, stereo-safe MOL failure and conventional recovery, isotope-preserving explicit H, 1,200×600 transparent output at 300 dpi, aromatic circle fallback, file-level batch outcomes and multi-record SDF. Visually inspected adjacent labels, aromatic ring and expanded H output. | `benchmarks/artifacts/m7/verified/` |
 
 ## Benchmark log
 
