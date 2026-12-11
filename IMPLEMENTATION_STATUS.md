@@ -2,9 +2,9 @@
 
 **Planning:** complete (nine confirmed phases; specification prepared).
 
-**Development:** M0 verified locally.
+**Development:** M0 and M1 verified locally.
 
-**Current milestone:** M1.
+**Current milestone:** M2.
 
 **Target:** v1.0.0 release candidate, owner-gated publication.
 
@@ -14,8 +14,8 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 
 | Milestone | Deliverable | Status | Gate evidence / commit |
 |---|---|---|---|
-| M0 | Repository, environment, critical feasibility spikes | Verified | Windows gates and six wheel-resolution checks passed. Local commit: Complete M0 repository and feasibility. |
-| M1 | Models, molecule builder and hard validation | Not started | — |
+| M0 | Repository, environment, critical feasibility spikes | Verified | Windows gates and six wheel-resolution checks passed. Local commit: 3c46b87. |
+| M1 | Models, molecule builder and hard validation | Verified | 47 tests on each Windows interpreter. Local commit: Complete M1 scientific foundation. |
 | M2 | Direct generation on geometric fixtures | Not started | — |
 | M3 | SVG/raster preprocessing and graph construction | Not started | — |
 | M4 | First end-to-end converter and real examples | Not started | — |
@@ -39,10 +39,10 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 - [x] Execute milestone gate, record evidence and local commit.
 
 ### M1 — Scientific foundation
-- [ ] Versioned config and typed models, coordinate transforms and stable IDs.
-- [ ] RDKit builder, hard validity, identity/stereo/charge/radical/palette constraints.
-- [ ] Structured diagnostics, serialization and deterministic seeds.
-- [ ] Positive, negative and property tests; gate and commit.
+- [x] Versioned config and typed models, coordinate transforms and stable IDs.
+- [x] RDKit builder, hard validity, identity/stereo/charge/radical/palette constraints.
+- [x] Structured diagnostics, serialization and deterministic seeds.
+- [x] Positive, negative and property tests; gate and commit.
 
 ### M2 — Direct generation
 - [ ] Manual geometric fixture builders and landmark-aware atom budget/placement.
@@ -102,7 +102,7 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 
 ## Current task
 
-Implement M1. Begin with the versioned configuration and ordered graph, then build RDKit validation and run the scientific property and regression gates.
+Implement M2 on manually specified multigraphs. Preserve landmarks, parallel paths, and high-degree junction exits within the atom budget.
 
 ## Verification log (append actual results)
 
@@ -113,6 +113,8 @@ Implement M1. Begin with the versioned configuration and ordered graph, then bui
 | 2026-12-10 | M0 RDKit and raster | `python -m benchmarks.spikes.chemistry`; `python -m benchmarks.spikes.svg --font C:\Windows\Fonts\arial.ttf`; `python -m benchmarks.fixtures.generate` | RDKit 2026.09.3 and resvg-py 0.5.0 emitted real output. Two unsafe artistic MOL serializations changed the specified E/Z identity and were withheld. Both matching safe alternatives and SVG fallback/alpha/font evidence are saved. Five original fixtures produced reproducible manifest and SVG bytes. | `benchmarks/artifacts/m0/`, ADR 0002 |
 | 2026-12-10 | M0 frontend | `npm ci --ignore-scripts --no-audit --no-fund`; `npm run typecheck`; `npm run lint`; `npm run test`; `npm run build`; `npm run test:e2e` against the built preview | Three Vitest tests and two real Chromium tests passed. Canvas draw/edit, port mapping after reordering, stereo export/import, and loopback-only workflow verified. Vite reports a large embedded-WASM chunk. | `frontend/test-results/`, `frontend/dist/`, ADR 0001 |
 | 2026-12-10 | M0 distribution | `uv build --no-sources`; fresh `python -m pip install --only-binary=:all:` and isolated import for core and GUI-extra wheels under both supported Windows Python versions | Source and wheel built and inspected. Four Windows installs passed. The GUI extra smoke covered dependency and import separation. M9 owns the installed GUI application. License inventory captured 76 Python packages and 495 npm lock entries. | `dist/`, `benchmarks/artifacts/m0/dependency-licenses.json` |
+
+| 2026-12-10 | M1 scientific foundation | `uv run --locked --no-sync pytest` and `mypy src/dublbond` on Windows CPython 3.12.14 and 3.13.5; Ruff lint and format check; `uv run --locked --no-sync python -m benchmarks.spikes.foundation` | 47 tests passed on each interpreter. Validated ordered IDs, configuration defaults, positive and invalid inputs, detached coordinates, policy constraints, graph JSON equivalence, and explicit and unspecified stereo. Lint and types passed. Actual sample `CCO`, formula `C2H6O`. | `benchmarks/artifacts/m1/ethanol.json`, ADR 0003 |
 
 ## Benchmark log
 
@@ -136,6 +138,7 @@ M0 resolved the local feasibility questions above. Native Linux/macOS CI and lat
 
 - [0001. Local build and editor feasibility](docs/decisions/0001-m0-build-and-editor.md)
 - [0002. Ordered molecular data and safe drawing exports](docs/decisions/0002-m0-coordinates-and-rendering.md)
+- [0003. Absolute alkene stereo in an ordered graph](docs/decisions/0003-m1-stereochemical-identity.md)
 
 ## Release authorization
 
