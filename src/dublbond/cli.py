@@ -281,3 +281,21 @@ def generate_command(
         raise typer.Exit(3)
     if candidate is None:
         raise typer.Exit(1)
+
+
+@app.command("gui")
+def gui_command(
+    port: Annotated[int, typer.Option(min=0, max=65535)] = 0,
+    no_browser: Annotated[bool, typer.Option("--no-browser")] = False,
+) -> None:
+    """Launch the offline graphical application on loopback."""
+    try:
+        from .gui.launcher import serve
+    except ImportError as exc:
+        typer.echo("Install the dublbond[gui] extra to start the local application.", err=True)
+        raise typer.Exit(1) from exc
+    try:
+        serve(port=port, open_browser=not no_browser)
+    except (ValueError, OSError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc

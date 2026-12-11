@@ -56,6 +56,9 @@ dev = [
     "types-pyyaml",
 ]
 
+[tool.hatch.build]
+artifacts = ["src/dublbond/gui/static/**"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/dublbond"]
 

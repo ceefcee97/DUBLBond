@@ -18,7 +18,7 @@ test("exports and reimports a selected port with external requests blocked", asy
     externalRequests.push(route.request().url());
     return route.abort("blockedbyclient");
   });
-  await page.goto("/");
+  await page.goto("/spike.html");
   await expect(page.getByText("Editor ready")).toBeVisible();
   const load = page.getByRole("button", { name: "Load molecule" });
   const exportPort = page.getByRole("button", {
@@ -133,7 +133,7 @@ test("draws a bond on the canvas and edits its order", async ({
       ? route.continue()
       : route.abort(),
   );
-  await page.goto("/");
+  await page.goto("/spike.html");
   await expect(page.getByText("Editor ready")).toBeVisible();
 
   const canvas = page.getByTestId("canvas");

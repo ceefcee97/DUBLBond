@@ -48,6 +48,7 @@ class Budget:
     limits: Effort
     cancellation: Callable[[], bool] | None = None
     time_limit: float | None = None
+    progress: Callable[[int, int], None] | None = None
     attempted: int = 0
     refined: int = 0
     reason: Termination | None = None
@@ -69,6 +70,8 @@ class Budget:
             self.reason = "budget"
             return False
         self.attempted += 1
+        if self.progress is not None:
+            self.progress(self.attempted, self.limits.evaluations)
         return True
 
     def consume_coordinates(self) -> bool:

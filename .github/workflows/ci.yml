@@ -67,7 +67,7 @@ jobs:
         with:
           version: "0.12.13"
       - run: uv python install 3.12
-      - run: uv sync --project .. --locked --python 3.12
+      - run: uv sync --project .. --locked --python 3.12 --extra gui
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
@@ -75,3 +75,4 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run test:gui

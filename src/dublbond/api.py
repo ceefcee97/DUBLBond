@@ -62,6 +62,7 @@ def generate(
     fragments: tuple[FragmentTemplate, ...] = (),
     optimize: bool = True,
     cancellation: Callable[[], bool] | None = None,
+    progress: Callable[[int, int], None] | None = None,
     cache: PreparationCache | None = None,
 ) -> GenerationResult:
     """Convert SVG, PNG, or JPEG line art into validated candidate structures."""
@@ -88,7 +89,7 @@ def generate(
         write_geometry_debug(geometry, debug)
     diagnostics = list(document.diagnostics)
     budget = Budget(
-        resolve_effort(config.optimization), cancellation, config.optimization.time_limit
+        resolve_effort(config.optimization), cancellation, config.optimization.time_limit, progress
     )
     try:
         candidates, messages = generate_candidates(

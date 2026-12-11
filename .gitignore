@@ -16,3 +16,4 @@ node_modules/
 frontend/test-results/
 frontend/playwright-report/
 benchmarks/artifacts/
+src/dublbond/gui/static/

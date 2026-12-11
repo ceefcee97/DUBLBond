@@ -3,3 +3,4 @@ docs_dir: docs
 nav:
   - Development: development.md
   - Projects and local libraries: projects.md
+  - Local graphical application: gui.md

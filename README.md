@@ -22,6 +22,10 @@ result = generate("drawing.svg")
 if result.best_candidate is not None:
     export_artwork(result.best_candidate, "drawing.svg.out.svg")
 ```
+## Graphical application
+
+Use a wheel with the compiled frontend and install its GUI extra. See the [local application guide](docs/gui.md) for launching, recovery, custom fragments, and batch exports.
+
 ## Development
 
 DUBLBond targets Python 3.12 and 3.13 on Windows x64, Linux x64, and Apple Silicon macOS. The Python environment uses uv. Frontend development uses Node 24 and npm.
@@ -32,6 +36,9 @@ uv run pytest
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy src/dublbond
+npm --prefix frontend ci
+npm --prefix frontend run build
+uv run python scripts/bundle_frontend.py
 uv build
 ```
 
