@@ -3,7 +3,7 @@
 from collections import Counter
 from itertools import pairwise
 from math import dist, isfinite
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 import networkx as nx
 from pydantic import Field, model_validator
@@ -17,6 +17,7 @@ class GeometryNode(SchemaModel):
     id: StableId
     point: Point2D
     source_refs: tuple[str, ...] = ()
+    importance: Annotated[float, Field(ge=0, le=1)] = 0.5
 
 
 class GeometryEdge(SchemaModel):
@@ -28,6 +29,7 @@ class GeometryEdge(SchemaModel):
     points: Annotated[tuple[Point2D, ...], Field(min_length=2)]
     landmarks: tuple[int, ...] = ()
     source_refs: tuple[str, ...] = ()
+    importance: Annotated[float, Field(ge=0, le=1)] = 0.5
 
     @model_validator(mode="after")
     def check_polyline(self) -> Self:
@@ -43,12 +45,60 @@ class GeometryEdge(SchemaModel):
         return self
 
 
+class IntersectionEvent(SchemaModel):
+    """Detected vector crossing and an available disconnected interpretation."""
+
+    point: Point2D
+    path_ids: tuple[StableId, ...]
+    kind: Literal["crossing", "junction", "overlap"]
+    connected: bool
+    alternative_available: bool
+    pairings: tuple[tuple[StableId, StableId], ...] = ()
+
+
+class Region(SchemaModel):
+    """Enclosed planar face and source strokes on its boundary."""
+
+    id: StableId
+    area: Annotated[float, Field(gt=0)]
+    perimeter: Annotated[float, Field(gt=0)]
+    circularity: Annotated[float, Field(ge=0, le=1)]
+    edge_ids: tuple[StableId, ...]
+    parent_id: StableId | None = None
+
+
+class Symmetry(SchemaModel):
+    """A sampled source reflection with matching junction IDs."""
+
+    axis: Literal["vertical", "horizontal"]
+    position: float
+    confidence: Annotated[float, Field(ge=0, le=1)]
+    node_matches: tuple[tuple[StableId, StableId], ...]
+
+
+class BridgeProposal(SchemaModel):
+    """A possible added stroke between two distinct source components."""
+
+    components: tuple[int, int]
+    features: tuple[StableId, StableId]
+    points: tuple[Point2D, Point2D]
+    cost: Annotated[float, Field(gt=0)]
+    reason: str
+
+
 class GeometryGraph(SchemaModel):
     """Validated immutable multigraph data that permits parallel edges and geometric loops."""
 
     schema_version: SchemaVersion = 1
     nodes: Annotated[tuple[GeometryNode, ...], Field(min_length=1)]
     edges: tuple[GeometryEdge, ...] = ()
+    intersections: tuple[IntersectionEvent, ...] = ()
+    components: int | None = None
+    cycle_rank: int | None = None
+    cycle_basis: tuple[tuple[StableId, ...], ...] = ()
+    regions: tuple[Region, ...] = ()
+    symmetry: tuple[Symmetry, ...] = ()
+    bridge_candidates: tuple[BridgeProposal, ...] = ()
 
     @model_validator(mode="after")
     def check_endpoints(self) -> Self:

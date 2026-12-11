@@ -2,9 +2,9 @@
 
 **Planning:** complete (nine confirmed phases; specification prepared).
 
-**Development:** M0 through M2 verified locally.
+**Development:** M0 through M3 verified locally.
 
-**Current milestone:** M3.
+**Current milestone:** M4.
 
 **Target:** v1.0.0 release candidate, owner-gated publication.
 
@@ -16,8 +16,8 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 |---|---|---|---|
 | M0 | Repository, environment, critical feasibility spikes | Verified | Windows gates and six wheel-resolution checks passed. Local commit: 3c46b87. |
 | M1 | Models, molecule builder and hard validation | Verified | 47 tests on each Windows interpreter. Local commit: 577078d. |
-| M2 | Direct generation on geometric fixtures | Verified | 11/11 manual fixtures, 64 tests per Windows Python. Local commit: Complete M2 direct molecular generation. |
-| M3 | SVG/raster preprocessing and graph construction | Not started | — |
+| M2 | Direct generation on geometric fixtures | Verified | 11/11 manual fixtures, 64 tests per Windows Python. Local commit: dc6a5a7. |
+| M3 | SVG/raster preprocessing and graph construction | Verified | 46/46 known SVG topologies, 72/72 clean raster cases. Local commit: Complete M3 image ingestion and graph analysis. |
 | M4 | First end-to-end converter and real examples | Not started | — |
 | M5 | Fragments, palettes and hybrid/scaffold modes | Not started | — |
 | M6 | Metrics, optimization and candidate ranking | Not started | — |
@@ -51,11 +51,11 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 - [x] Real molecular examples; gate and commit.
 
 ### M3 — Image ingestion and graph
-- [ ] Safe SVG native/fallback and raster PNG/JPEG centerline/contour.
-- [ ] Threshold/cleanup/gap repair, skeleton traversal comparison, normalized paths.
-- [ ] Multigraph intersections/alternatives, cycles/regions, topology-safe simplification.
-- [ ] Symmetry, importance overrides, candidate bridges, debug files.
-- [ ] ~50 original benchmark designs and raster variants, topology/security tests; gate and commit.
+- [x] Safe SVG native/fallback and raster PNG/JPEG centerline/contour.
+- [x] Threshold/cleanup/gap repair, skeleton traversal comparison, normalized paths.
+- [x] Multigraph intersections/alternatives, cycles/regions, topology-safe simplification.
+- [x] Symmetry, importance overrides, candidate bridges, debug files.
+- [x] ~50 original benchmark designs and raster variants, topology/security tests; gate and commit.
 
 ### M4 — Working baseline
 - [ ] End-to-end image→valid molecule, basic Python and CLI generation.
@@ -102,7 +102,7 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 
 ## Current task
 
-Implement M3 image ingestion. Start with bounded SVG/raster input handling and normalized path extraction before constructing source multigraphs.
+Implement M4 end-to-end baseline. Integrate the shared core, baseline CLI, actual export files, and visual and numerical checks on the required examples.
 
 ## Verification log (append actual results)
 
@@ -118,9 +118,11 @@ Implement M3 image ingestion. Start with bounded SVG/raster input handling and n
 
 | 2026-12-10 | M2 direct generation | `uv run --locked --no-sync pytest`, `mypy src/dublbond` on Windows CPython 3.12.14 and 3.13.5. Ruff lint and format check. `python -m benchmarks.manual_generation` plus local resvg PNG rendering and visual review. | 64 tests passed per interpreter. Eleven of eleven manual originals produced valid candidates. Verified preserved topology by contraction, exact minimum budgets, deterministic placement, and the three connectivity modes. Reviewed the six-way junction and figure-eight artwork. | `benchmarks/artifacts/m2/` |
 
+| 2026-12-10 | M3 safe input and topology | `uv run --locked --no-sync pytest`, `mypy src/dublbond` on Windows Python 3.12.14 and 3.13.5. Ruff lint/format. `python -m benchmarks.fixtures.corpus` and isolated Skan 0.13.1 `python -m benchmarks.topology_report --compare-skan`. | 97 tests passed per interpreter. 46/46 SVGs with known topology and 72/72 clean raster variants matched. Skan matched 71/72 with one extra JPEG zigzag cycle. Actual debug SVG/JSON and masks generated. The full corpus contains 50 original SVGs and 400 raster variants. | `benchmarks/artifacts/m3/`, ADR 0004 |
+
 ## Benchmark log
 
-No benchmark executed. Record dataset/manifest version, calibration/holdout split, scorer version, seed, preset/evaluation budget, CPU/RAM/OS/Python/dependency versions, per-image success and metrics, wall time and peak RSS. Link reports and generated samples in repository. Do not present proposed targets as measured outcomes.
+M3 topology comparison used the original corpus manifest v1 with 50 designs, a fixed calibration/holdout assignment, and a preregistered clean raster set. The file-level topology observations, actual dependency versions, and elapsed measurements are in benchmarks/artifacts/m3/topology.json. Scoring, chemical optimization evaluation budgets, and peak RSS were outside this topology-only comparison and remain pending for their respective benchmarks.
 
 ## Open feasibility questions and blockers
 
@@ -141,6 +143,7 @@ M0 resolved the local feasibility questions above. Native Linux/macOS CI and lat
 - [0001. Local build and editor feasibility](docs/decisions/0001-m0-build-and-editor.md)
 - [0002. Ordered molecular data and safe drawing exports](docs/decisions/0002-m0-coordinates-and-rendering.md)
 - [0003. Absolute alkene stereo in an ordered graph](docs/decisions/0003-m1-stereochemical-identity.md)
+- [0004. Raster pixel topology and reflected geometry](docs/decisions/0004-m3-topology.md)
 
 ## Release authorization
 

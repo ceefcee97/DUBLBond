@@ -95,6 +95,6 @@ strict = true
 follow_imports_for_stubs = true
 
 [[tool.mypy.overrides]]
-module = ["rdkit", "rdkit.*", "networkx", "networkx.*"]
+module = ["rdkit", "rdkit.*", "networkx", "networkx.*", "skimage", "skimage.*", "svgelements", "shapely", "shapely.*", "scipy", "scipy.*"]
 ignore_missing_imports = true
 follow_imports = "skip"

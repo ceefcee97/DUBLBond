@@ -16,7 +16,7 @@ def test_core_import_does_not_load_gui() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; import dublbond.geometry; assert not {'fastapi', 'rdkit'} & sys.modules.keys()",
+            "import sys; import dublbond.graph_builder; assert not {'fastapi', 'rdkit'} & sys.modules.keys()",
         ],
         check=True,
     )
