@@ -1,6 +1,6 @@
 # Third-party notices
 
-DUBLBond uses dependencies distributed under their own licenses. The dependency source packages and installed Python distributions carry their own license terms. This inventory will expand as distribution assets are added.
+DUBLBond uses dependencies distributed under their own licenses. The dependency source packages and installed Python distributions carry their own license terms.
 
 | Component | License | Upstream |
 | --- | --- | --- |
@@ -12,4 +12,4 @@ DUBLBond uses dependencies distributed under their own licenses. The dependency 
 | Telex Regular embedded in RDKit | SIL Open Font License 1.1 | [Telex notice](https://github.com/rdkit/rdkit/blob/master/Data/Fonts/telex_font_license.txt) |
 | Roboto Regular embedded in RDKit | Apache-2.0 | [Roboto notice](https://github.com/rdkit/rdkit/blob/master/Data/Fonts/roboto_regular_license.txt) |
 
-The frontend feasibility spike is separate from the M0 Python wheel. Bundled frontend, WASM, and font licenses must accompany any wheel that distributes those assets.
+The GUI distribution includes the frontend bundle license inventory at dublbond/gui/static/assets/BUNDLED_LICENSES.md. Full license texts for bundled Indigo and the rendering fonts are included in the distribution licenses directory. Python dependencies distributed as independent wheels carry their own notices.

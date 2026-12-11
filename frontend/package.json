@@ -27,6 +27,11 @@
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
+  "overrides": {
+    "dpdm": {
+      "glob": "14.0.6"
+    }
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
     "@playwright/test": "1.66.0",

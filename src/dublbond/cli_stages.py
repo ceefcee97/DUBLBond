@@ -24,6 +24,7 @@ from .projects import Project, RunRecord, atomic_write, load_project, rerank_pro
 stages = typer.Typer()
 fragments_cli = typer.Typer(help="Manage reusable local fragment definitions.")
 palettes_cli = typer.Typer(help="Manage reusable local palette definitions.")
+presets_cli = typer.Typer(help="Manage reusable local configuration presets.")
 
 
 def _fail(error: ValueError | OSError, code: int = 1) -> NoReturn:
@@ -327,3 +328,4 @@ def _library_commands(cli: typer.Typer, kind: LibraryKind) -> None:
 
 _library_commands(fragments_cli, "fragments")
 _library_commands(palettes_cli, "palettes")
+_library_commands(presets_cli, "presets")

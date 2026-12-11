@@ -23,8 +23,8 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 | M6 | Metrics, optimization and candidate ranking | Verified | 124 tests per interpreter and positive held-out median. Local commit: e7f56e1. |
 | M7 | Full rendering and exports | Verified | Seven formats, 130 tests per Windows Python. Local commit: 0e62a57. |
 | M8 | API, CLI, projects and libraries | Verified | 141 tests per Windows Python and fresh offline core wheel. Local commit: 5c7481b. |
-| M9 | Offline GUI and graphical fragment editor | Verified locally | 142 Python tests per Windows interpreter, four installed-wheel workflows and real graphical fragment generation. |
-| M10 | Cross-platform integration and release candidate | In progress | Native Linux and Apple Silicon runs and publication approval remain pending. |
+| M9 | Offline GUI and graphical fragment editor | Verified locally | 142 Python tests per Windows interpreter, four installed-wheel workflows and real graphical fragment generation. Local commit: 5c629d5. |
+| M10 | Cross-platform integration and release candidate | Local candidate built; release gate pending | 1.0.0rc1, 143 tests per Windows interpreter, 450/450 corpus inputs. Native Linux, Apple Silicon, and owner approval remain pending. |
 
 ## Task checklist
 
@@ -94,15 +94,15 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 
 ### M10 — Integration and release candidate
 - [ ] Full core/frontend/GUI/security tests and cross-platform/Python matrix.
-- [ ] Full benchmark report, real examples, runtime/RSS and limitations.
-- [ ] Wheel/sdist, fresh core/GUI pip installs and offline tests.
-- [ ] Full documentation, license notices, dependency audits and release notes.
+- [x] Full benchmark report, real examples, runtime/RSS and limitations.
+- [x] Wheel and source archive, fresh Windows core/GUI pip installs and offline tests on both Python versions.
+- [x] Full documentation, license notices, dependency audits and release notes.
 - [ ] Owner name/IP/publication checks and release approval checklist (no automatic publishing).
 - [ ] Verify final gate, build release candidate and local commit; document any pending owner/CI decisions.
 
 ## Current task
 
-Run the full release corpus, installed-artifact matrix, and dependency checks. Document measured quality, release limitations, and native CI and owner decisions.
+The local release candidate is in dist/. The release gate requires actual Linux and Apple Silicon runs and owner review of the release checklist, including name and IP obligations.
 
 ## Verification log (append actual results)
 
@@ -132,9 +132,14 @@ Run the full release corpus, installed-artifact matrix, and dependency checks. D
 
 | 2026-12-11 | M9 installed offline GUI | Windows Python 3.12.14 and 3.13.5 pytest, Ruff, mypy, MkDocs; frontend lint, TypeScript, build, three Vitest tests, two editor-study Playwright tests, and four production Playwright tests. A fresh cached-wheel Python 3.13 install ran all production tests under blocked external browser requests. | 142 Python tests passed on each interpreter. Verified source/mask, counted progress, one active job, cancel/retry, child exit/retry, stable 64-bit seed, identity under display changes, exact Host/Origin/session checks, project/style/favorites reopening, batch export, and generation using the mapped fragment drawn in the graphical editor. | `frontend/test-results/gui/`, `benchmarks/artifacts/m9/`, ADR 0008 |
 
+| 2026-12-11 | M10 release corpus and audits | `python -m benchmarks.release_matrix` for both cohorts, `benchmarks.optimization --complete`, `benchmarks.release_examples`, `uv audit --locked`, and `npm audit`. | 450/450 inputs, 900 validated candidates, 46/46 known vector and 350/368 known raster topologies. Held-out median hybrid/beam gain +5.38 points with one lower-scoring case across the originals. Three sampled default presets met time goals. Python and updated npm audits reported zero findings. | `benchmarks/artifacts/m10/`, `docs/release.md` |
+| 2026-12-11 | M10 local quality checks | Windows CPython 3.12.14 and 3.13.5 pytest; Ruff, mypy, MkDocs, frontend TypeScript, build, ESLint, three Vitest tests, and two editor-study Playwright tests. | 143 Python tests per interpreter. The six platform/Python binary resolution dry runs succeeded. The configured Linux and Apple Silicon workflows remain unexecuted locally. | `tests/`, `frontend/test-results/`, `benchmarks/artifacts/m10/wheels-*.txt` |
+
+| 2026-12-11 | M10 release distributions | `uv build --offline --no-sources`, archive inventory and SHA-256 checks, fresh `pip install --no-index` for core and GUI on Windows 3.12.14 and 3.13.5, `python -I scripts/verify_wheel.py [--gui]`, and the four installed GUI Playwright workflows on each interpreter. | All four installs and smoke checks passed. The eight production browser executions passed with external browser routes blocked. The final rebuild has byte-identical runtime files and normalized bundled notice text. Windows Python 3.12 logged one transient connection reset during browser testing. | `dist/dublbond-1.0.0rc1-py3-none-any.whl`, `dist/dublbond-1.0.0rc1.tar.gz`, `dist/SHA256SUMS`, `benchmarks/artifacts/m10/browser-312/`, `benchmarks/artifacts/m10/browser-313/` |
+
 ## Benchmark log
 
-M3 topology comparison used the original corpus manifest v1 with 50 designs, a fixed calibration/holdout assignment, and a preregistered clean raster set. The file-level topology observations, actual dependency versions, and elapsed measurements are in benchmarks/artifacts/m3/topology.json. M4 added 18 direct generation cases with seed 42 and hydrocarbon outline settings in benchmarks/artifacts/m4/verified/baseline.json. M6 added a fixed-bound, seed-42 comparison of 13 calibration and holdout originals. Actual scores and work counts are recorded in benchmarks/artifacts/m6/comparison-final.json. M10 still owns the full release benchmark and independent platform measurements.
+M3 topology comparison used the original corpus manifest v1 with 50 designs, a fixed calibration/holdout assignment, and a preregistered clean raster set. The file-level topology observations, actual dependency versions, and elapsed measurements are in benchmarks/artifacts/m3/topology.json. M4 added 18 direct generation cases with seed 42 and hydrocarbon outline settings in benchmarks/artifacts/m4/verified/baseline.json. M6 added a fixed-bound, seed-42 comparison of 13 calibration and holdout originals. Actual scores and work counts are recorded in benchmarks/artifacts/m6/comparison-final.json. M10 measured all 50 originals and all 400 raster variants. See the per-image records and default-preset examples under benchmarks/artifacts/m10. The local benchmark ran on Windows. Cross-platform execution and owner visual calibration remain open.
 
 ## Open feasibility questions and blockers
 

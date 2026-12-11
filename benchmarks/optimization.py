@@ -12,10 +12,11 @@ from time import perf_counter
 
 from dublbond import Config, generate, load_config
 from dublbond.budget import Budget, Effort
-from dublbond.generation import generate_outline
+from dublbond.generation import GenerationInfeasible, generate_outline
 from dublbond.graph_builder import build_geometry_graph
 from dublbond.libraries import PALETTES
 from dublbond.preprocessing import preprocess_image
+from dublbond.preprocessing.models import ImageInputError
 from dublbond.scoring import score_candidate
 from dublbond.search import SearchSummary, optimize_candidates
 
@@ -74,12 +75,14 @@ def result_data(result: SearchSummary, started: float) -> dict[str, object]:
         "termination": result.termination,
         "discrete_evaluations": result.discrete_evaluations,
         "coordinate_evaluations": result.coordinate_evaluations,
-        "best_raw": max(item.score.total for item in result.candidates),
+        "best_raw": max((item.score.total for item in result.candidates), default=None),
+        "distinct_identities": len({item["smiles"] for item in scores}),
+        "valid_count": len(scores),
         "results": scores,
     }
 
 
-def run(corpus: Path, output: Path) -> None:
+def run(corpus: Path, output: Path, *, complete: bool = False) -> None:
     """Run fixed-seed baseline, refinement, greedy, beam, and hybrid/beam on both splits."""
     manifest = json.loads((corpus / "manifest.json").read_text())
     selected = [
@@ -92,17 +95,24 @@ def run(corpus: Path, output: Path) -> None:
         for item in manifest["designs"]
         if item["id"] in {"horizontal", "why", "heart", "six-way"}
     ]
+    if complete:
+        selected = manifest["designs"]
     config = load_config(
         "generation: {mode: outline, palette: hydrocarbon, num_candidates: 4}\n"
         "optimization: {effort: quick, evaluation_budget: 24, iterations: 4, coordinate_budget: 6}"
     )
     palette = PALETTES["hydrocarbon"]
     rows = []
+    failures = []
     for item in selected:
         source = corpus / item["svg"]
         started = perf_counter()
-        geometry = build_geometry_graph(preprocess_image(source))
-        baseline = generate_outline(geometry, seed=42)
+        try:
+            geometry = build_geometry_graph(preprocess_image(source))
+            baseline = generate_outline(geometry, seed=42)
+        except (ImageInputError, GenerationInfeasible) as exc:
+            failures.append({"id": item["id"], "split": item["split"], "error": str(exc)})
+            continue
         raw = score_candidate(baseline)
         measures = {
             "direct": {
@@ -134,13 +144,13 @@ def run(corpus: Path, output: Path) -> None:
                 optimize_candidates(pool, variant, palette, budget=budget), started
             )
         for name, values in measures.items():
-            print(f"{item['id']:24} {name:16} {values['best_raw']:.3f}")
+            print(f"{item['id']:24} {name:16} {values['best_raw']}", flush=True)
         rows.append({"id": item["id"], "split": item["split"], "measures": measures})
     improvements = {
         method: statistics.median(
             row["measures"][method]["best_raw"] - row["measures"]["direct"]["best_raw"]
             for row in rows
-            if row["split"] == "holdout"
+            if row["split"] == "holdout" and row["measures"][method]["best_raw"] is not None
         )
         for method in ("coordinate_only", "greedy", "beam", "hybrid_beam")
     }
@@ -155,6 +165,7 @@ def run(corpus: Path, output: Path) -> None:
         "config": config.model_dump(mode="json"),
         "holdout_median_improvement": improvements,
         "cases": rows,
+        "direct_failures": failures,
     }
     output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print("Holdout median improvement:", improvements)
@@ -166,5 +177,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--output", type=Path, default=Path("benchmarks/artifacts/m6/comparison.json")
     )
+    parser.add_argument("--complete", action="store_true", help="Compare all original SVGs.")
     args = parser.parse_args()
-    run(args.corpus, args.output)
+    run(args.corpus, args.output, complete=args.complete)

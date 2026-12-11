@@ -11,7 +11,8 @@ def main() -> None:
     frontend = ROOT / "frontend" / "dist"
     index = frontend / "index.html"
     assets = frontend / "assets"
-    if not index.is_file() or not assets.is_dir():
+    licenses = frontend / "BUNDLED_LICENSES.md"
+    if not index.is_file() or not assets.is_dir() or not licenses.is_file():
         raise SystemExit("Build the frontend first with npm ci and npm run build.")
     if "__DUBLBOND_SESSION__" not in index.read_text(encoding="utf-8"):
         raise SystemExit("The built frontend is missing the local session placeholder.")
@@ -26,6 +27,7 @@ def main() -> None:
             raise SystemExit(f"Unexpected asset at {item}")
         item.unlink()
     shutil.copyfile(index, target / "index.html")
+    shutil.copyfile(licenses, destination / "BUNDLED_LICENSES.md")
     for item in sorted(assets.iterdir()):
         if not item.is_file() or item.is_symlink():
             raise SystemExit(f"Unexpected frontend asset at {item}")

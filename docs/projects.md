@@ -14,3 +14,5 @@ Reranking adds a run to the output project and keeps the prior run and favorites
 Use `preprocess`, `graph`, and `validate` for stage-level checks. `batch` accepts a directory of drawings and reports outcomes per image. `doctor` reports local dependencies without reaching the network. The CLI uses exit code 0 for success, 1 for conversion failure, 2 for rejected generation options, 3 for partial results, and 130 for cooperative interruption.
 
 `dublbond fragments` and `dublbond palettes` accept `list`, `validate`, `import`, `export`, and `delete`. Built-ins are read-only. To choose a custom fragment during generation, import its JSON first and pass its ID with `--fragment`. Custom palettes use their saved ID with `--palette`. The optional `--library` selects an explicit local library directory.
+
+Reuse a named configuration with `dublbond generate drawing.svg --preset my-preset`. Use `dublbond presets` to import, inspect, export, or remove named presets. Preset JSON contains the preset's `id` and a `config` object. Explicit generation options override saved settings.

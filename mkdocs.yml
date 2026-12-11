@@ -4,3 +4,5 @@ nav:
   - Development: development.md
   - Projects and local libraries: projects.md
   - Local graphical application: gui.md
+  - Release verification: release.md
+  - Python and command-line reference: reference.md

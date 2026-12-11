@@ -35,6 +35,14 @@ jobs:
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .
       - run: uv run --locked mypy src/dublbond
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm --prefix frontend ci --no-audit --no-fund
+      - run: npm --prefix frontend run build
+      - run: uv run --locked python scripts/bundle_frontend.py
       - run: uv build
       - name: Smoke-test the built wheel
         shell: bash
@@ -46,8 +54,17 @@ jobs:
           else
             smoke_python=.wheel-smoke/bin/python
           fi
-          uv pip install --python "$smoke_python" --only-binary :all: dist/*.whl
-          "$smoke_python" -I -c "import dublbond; from rdkit import Chem; assert Chem.MolFromSmiles('CC') is not None; print(dublbond.__version__, dublbond.__file__)"
+          wheels=(dist/*.whl)
+          uv pip install --python "$smoke_python" --only-binary :all: "${wheels[0]}"
+          "$smoke_python" -I scripts/verify_wheel.py
+          uv venv .gui-smoke
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            gui_python=.gui-smoke/Scripts/python.exe
+          else
+            gui_python=.gui-smoke/bin/python
+          fi
+          uv pip install --python "$gui_python" --only-binary :all: "${wheels[0]}[gui]"
+          "$gui_python" -I scripts/verify_wheel.py --gui
 
   frontend:
     runs-on: ubuntu-24.04

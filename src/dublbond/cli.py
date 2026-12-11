@@ -13,11 +13,11 @@ import typer
 
 from . import __version__
 from .api import GenerationResult, generate
-from .cli_stages import fragments_cli, palettes_cli, stages
+from .cli_stages import fragments_cli, palettes_cli, presets_cli, stages
 from .config import Config, load_config
 from .fragments import FragmentTemplate
 from .libraries import PALETTES, Palette, builtin_fragments
-from .local_library import LocalLibrary
+from .local_library import LocalLibrary, Preset
 from .models import Diagnostic
 from .output import EXTENSIONS, MoleculeExportError, MoleculeFormat, artwork_bytes, molecule_bytes
 from .projects import new_project, save_project
@@ -26,6 +26,7 @@ app = typer.Typer(help="Convert line art to validated molecular artwork.", no_ar
 app.add_typer(stages)
 app.add_typer(fragments_cli, name="fragments")
 app.add_typer(palettes_cli, name="palettes")
+app.add_typer(presets_cli, name="presets")
 
 
 @app.command("version")
@@ -153,6 +154,7 @@ def generate_command(
     config_path: Annotated[
         Path | None, typer.Option("--config", exists=True, dir_okay=False)
     ] = None,
+    preset: Annotated[str | None, typer.Option("--preset")] = None,
     mode: Annotated[str | None, typer.Option("--mode")] = None,
     palette: Annotated[str | None, typer.Option("--palette")] = None,
     resolution: Annotated[float | None, typer.Option("--resolution")] = None,
@@ -171,13 +173,25 @@ def generate_command(
     library: Annotated[Path | None, typer.Option("--library")] = None,
     fragments: Annotated[list[str] | None, typer.Option("--fragment")] = None,
 ) -> None:
-    """Generate a valid direct molecule and write its requested export formats."""
+    """Generate a valid molecule and write its requested export formats."""
     try:
-        config = load_config(config_path.read_text(encoding="utf-8")) if config_path else Config()
+        if preset is not None:
+            if config_path is not None:
+                raise ValueError("Choose either --preset or --config.")
+            stored = LocalLibrary(library).get("presets", preset)
+            if not isinstance(stored, Preset):
+                raise ValueError("Expected a local configuration preset.")
+            config = stored.config
+        else:
+            config = (
+                load_config(config_path.read_text(encoding="utf-8")) if config_path else Config()
+            )
         values = config.model_dump()
         overrides = {
             "mode": mode,
-            "palette": palette.replace("-", "_") if palette else None,
+            "palette": palette.replace("-", "_")
+            if palette and palette.replace("-", "_") in PALETTES
+            else palette,
             "molecular_resolution": resolution,
             "max_heavy_atoms": max_atoms,
             "num_candidates": candidates,

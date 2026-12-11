@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dublbond"
-version = "0.1.0.dev0"
+version = "1.0.0rc1"
 description = "Convert line art to molecular graphs and artistic chemical depictions."
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 license = "Apache-2.0"
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/*.txt"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Programming Language :: Python :: 3.12",
@@ -65,7 +65,13 @@ packages = ["src/dublbond"]
 [tool.hatch.build.targets.sdist]
 include = [
     "/LICENSE",
+    "/licenses",
     "/README.md",
+    "/CHANGELOG.md",
+    "/CONTRIBUTING.md",
+    "/SECURITY.md",
+    "/docs",
+    "/scripts/verify_wheel.py",
     "/THIRD_PARTY_NOTICES.md",
     "/pyproject.toml",
     "/src",

@@ -227,3 +227,56 @@ def test_cli_pipeline_project_reranking_and_partial_batch(tmp_path: Path) -> Non
     assert batched.exit_code == 3 and json.loads(batched.stdout)["succeeded"] == 1
     doctor = runner.invoke(app, ["doctor"])
     assert doctor.exit_code == 0 and json.loads(doctor.stdout)["rdkit"]
+
+
+def test_cli_reuses_preset_and_hyphenated_palette(tmp_path: Path) -> None:
+    from typer.testing import CliRunner
+
+    from dublbond.cli import app
+    from dublbond.local_library import Preset
+
+    image = tmp_path / "drawing.svg"
+    image.write_bytes(SOURCE)
+    library = tmp_path / "library"
+    store = LocalLibrary(library)
+    store.put("palettes", Palette(id="my-palette", name="Private palette"))
+    config = load_config(
+        "generation: {mode: outline, num_candidates: 2, random_seed: 58}\n"
+        "optimization: {effort: quick, evaluation_budget: 8, coordinate_budget: 0}"
+    )
+    preset_path = tmp_path / "settings.json"
+    preset_path.write_text(Preset(id="my-preset", config=config).model_dump_json(), "utf-8")
+    runner = CliRunner()
+    imported = runner.invoke(
+        app, ["presets", "import", str(preset_path), "--library", str(library)]
+    )
+    assert imported.exit_code == 0, imported.output
+    listed = runner.invoke(app, ["presets", "list", "--library", str(library)])
+    assert json.loads(listed.output) == ["my-preset"]
+    output = tmp_path / "output"
+    project = tmp_path / "saved.dublbond"
+    generated = runner.invoke(
+        app,
+        [
+            "generate",
+            str(image),
+            "--preset",
+            "my-preset",
+            "--library",
+            str(library),
+            "--palette",
+            "my-palette",
+            "--output",
+            str(output),
+            "--project",
+            str(project),
+            "--formats",
+            "smiles",
+            "--json",
+        ],
+    )
+    assert generated.exit_code in {0, 3}, generated.output
+    assert json.loads(generated.output)["seed"] == 58
+    saved = load_project(project).record.runs[-1]
+    assert saved.palette.id == "my-palette"
+    assert saved.config.generation.random_seed == 58

@@ -3,7 +3,7 @@
 Install the GUI extra from a wheel that includes the compiled assets, then launch the application. Use a supported Python 3.12 or 3.13 interpreter.
 
 ```sh
-pip install "dist/dublbond-0.1.0.dev0-py3-none-any.whl[gui]"
+pip install "dist/dublbond-1.0.0rc1-py3-none-any.whl[gui]"
 dublbond gui
 ```
 
