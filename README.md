@@ -4,6 +4,24 @@ DUBLBond is in development. Its goal is to turn line art into RDKit-validated mo
 
 See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for verified behavior and open milestones. See [PLAN.md](PLAN.md) for the product specification.
 
+## Try the local baseline
+
+From this checkout:
+
+```sh
+uv sync --locked
+uv run dublbond generate drawing.svg --output results --formats svg,png,mol,smiles,json
+```
+
+The current converter takes SVG, PNG, or JPEG line art and produces one validated direct carbon outline when the source fits the atom budget. It writes SVG and PNG artwork, an identity-checked V3000 MOL, canonical SMILES, and ordered graph JSON. To choose a different output folder or run configuration, use `dublbond generate --help`. For raster and geometry diagnostics, pass `--debug`.
+
+```python
+from dublbond import export_artwork, generate
+
+result = generate("drawing.svg")
+if result.best_candidate is not None:
+    export_artwork(result.best_candidate, "drawing.svg.out.svg")
+```
 ## Development
 
 DUBLBond targets Python 3.12 and 3.13 on Windows x64, Linux x64, and Apple Silicon macOS. The Python environment uses uv. Frontend development uses Node 24 and npm.

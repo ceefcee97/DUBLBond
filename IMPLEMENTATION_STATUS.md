@@ -2,9 +2,9 @@
 
 **Planning:** complete (nine confirmed phases; specification prepared).
 
-**Development:** M0 through M3 verified locally.
+**Development:** M0 through M4 verified locally.
 
-**Current milestone:** M4.
+**Current milestone:** M5.
 
 **Target:** v1.0.0 release candidate, owner-gated publication.
 
@@ -17,8 +17,8 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 | M0 | Repository, environment, critical feasibility spikes | Verified | Windows gates and six wheel-resolution checks passed. Local commit: 3c46b87. |
 | M1 | Models, molecule builder and hard validation | Verified | 47 tests on each Windows interpreter. Local commit: 577078d. |
 | M2 | Direct generation on geometric fixtures | Verified | 11/11 manual fixtures, 64 tests per Windows Python. Local commit: dc6a5a7. |
-| M3 | SVG/raster preprocessing and graph construction | Verified | 46/46 known SVG topologies, 72/72 clean raster cases. Local commit: Complete M3 image ingestion and graph analysis. |
-| M4 | First end-to-end converter and real examples | Not started | — |
+| M3 | SVG/raster preprocessing and graph construction | Verified | 46/46 known SVG topologies, 72/72 clean raster cases. Local commit: ada06ad. |
+| M4 | First end-to-end converter and real examples | Verified | 18/18 supported example runs, fresh offline wheel smoke. Local commit: Complete M4 working converter baseline. |
 | M5 | Fragments, palettes and hybrid/scaffold modes | Not started | — |
 | M6 | Metrics, optimization and candidate ranking | Not started | — |
 | M7 | Full rendering and exports | Not started | — |
@@ -58,9 +58,9 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 - [x] ~50 original benchmark designs and raster variants, topology/security tests; gate and commit.
 
 ### M4 — Working baseline
-- [ ] End-to-end image→valid molecule, basic Python and CLI generation.
-- [ ] SVG/PNG/SMILES/MOL/JSON real samples and visual review artifacts.
-- [ ] Baseline measurements and known limitations; gate and commit.
+- [x] End-to-end image→valid molecule, basic Python and CLI generation.
+- [x] SVG/PNG/SMILES/MOL/JSON real samples and visual review artifacts.
+- [x] Baseline measurements and known limitations; gate and commit.
 
 ### M5 — Fragment and hybrid engine
 - [ ] Curated library, custom templates, validated port assembly and alignment.
@@ -102,7 +102,7 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 
 ## Current task
 
-Implement M4 end-to-end baseline. Integrate the shared core, baseline CLI, actual export files, and visual and numerical checks on the required examples.
+Implement M5 fragment templates, hard palette rules, attachment and capping, then integrate them into the three molecular generation strategies.
 
 ## Verification log (append actual results)
 
@@ -120,9 +120,11 @@ Implement M4 end-to-end baseline. Integrate the shared core, baseline CLI, actua
 
 | 2026-12-10 | M3 safe input and topology | `uv run --locked --no-sync pytest`, `mypy src/dublbond` on Windows Python 3.12.14 and 3.13.5. Ruff lint/format. `python -m benchmarks.fixtures.corpus` and isolated Skan 0.13.1 `python -m benchmarks.topology_report --compare-skan`. | 97 tests passed per interpreter. 46/46 SVGs with known topology and 72/72 clean raster variants matched. Skan matched 71/72 with one extra JPEG zigzag cycle. Actual debug SVG/JSON and masks generated. The full corpus contains 50 original SVGs and 400 raster variants. | `benchmarks/artifacts/m3/`, ADR 0004 |
 
+| 2026-12-10 | M4 working baseline | `uv run --locked --no-sync --python 3.13 pytest`, same for 3.12; Ruff and mypy. `python -m benchmarks.baseline --output benchmarks/artifacts/m4/verified`; `uv build --no-sources --offline`; fresh offline wheel install and `dublbond generate` on original butterfly SVG. | 102 tests passed on each Python. All 18 cases across six examples × three file types generated sanitized hydrocarbon molecules and real SVG, PNG, SMILES, MOL, and JSON. MOL readback validated identity and coordinates. Per-case mean source-to-bond distance 0.00085–0.00594 normalized units, elapsed 0.040–0.116 s including artifacts on this run. RDKit artwork reviewed. | `benchmarks/artifacts/m4/verified/`, `benchmarks/artifacts/m4/wheel-smoke/` |
+
 ## Benchmark log
 
-M3 topology comparison used the original corpus manifest v1 with 50 designs, a fixed calibration/holdout assignment, and a preregistered clean raster set. The file-level topology observations, actual dependency versions, and elapsed measurements are in benchmarks/artifacts/m3/topology.json. Scoring, chemical optimization evaluation budgets, and peak RSS were outside this topology-only comparison and remain pending for their respective benchmarks.
+M3 topology comparison used the original corpus manifest v1 with 50 designs, a fixed calibration/holdout assignment, and a preregistered clean raster set. The file-level topology observations, actual dependency versions, and elapsed measurements are in benchmarks/artifacts/m3/topology.json. M4 added 18 direct generation cases with seed 42 and hydrocarbon outline settings in benchmarks/artifacts/m4/verified/baseline.json. Scoring, optimization evaluation budgets, and peak RSS remain pending for their respective benchmarks.
 
 ## Open feasibility questions and blockers
 
@@ -144,6 +146,7 @@ M0 resolved the local feasibility questions above. Native Linux/macOS CI and lat
 - [0002. Ordered molecular data and safe drawing exports](docs/decisions/0002-m0-coordinates-and-rendering.md)
 - [0003. Absolute alkene stereo in an ordered graph](docs/decisions/0003-m1-stereochemical-identity.md)
 - [0004. Raster pixel topology and reflected geometry](docs/decisions/0004-m3-topology.md)
+- [0005. Direct converter baseline](docs/decisions/0005-m4-baseline.md)
 
 ## Release authorization
 

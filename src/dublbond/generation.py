@@ -214,18 +214,24 @@ def _allocate_bonds(plans: list[_TracePlan], room: int, resolution: float) -> No
 def _trace_edge(plan: _TracePlan, seed: int, draft: _Draft) -> EdgeTrace:
     atom_ids = [plan.start_atom]
     for index, section in enumerate(plan.intervals):
+        (x1, y1), (x2, y2) = section.points[0], section.points[-1]
+        chord = hypot(x2 - x1, y2 - y1)
+        near_linear = chord > 0 and all(
+            abs((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / chord
+            <= min(0.003, 0.025 * section.length)
+            for x, y in section.points
+        )
         phase = 1 if derive_seed(seed, plan.edge.id, index) & 1 else -1
         for sample in range(1, section.bonds):
             x, y = section.sample(sample / section.bonds)
-            if len(section.points) == 2:
-                (x1, y1), (x2, y2) = section.points
+            if near_linear:
                 offset = (
                     min(0.012, 0.14 * section.length / section.bonds)
                     * phase
                     * (-1 if sample % 2 else 1)
                 )
-                x -= (y2 - y1) / section.length * offset
-                y += (x2 - x1) / section.length * offset
+                x -= (y2 - y1) / chord * offset
+                y += (x2 - x1) / chord * offset
             atom_ids.append(draft.add_atom((x, y)))
         if index + 1 < len(plan.intervals):
             atom_ids.append(draft.add_atom(section.points[-1]))

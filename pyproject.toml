@@ -32,6 +32,9 @@ dependencies = [
     "typer>=0.15,<1",
 ]
 
+[project.scripts]
+dublbond = "dublbond.cli:app"
+
 [project.optional-dependencies]
 gui = [
     "fastapi>=0.115,<1",
