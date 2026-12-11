@@ -160,8 +160,8 @@ def test_all_generation_strategies_are_seeded_and_apply_palette_preferences() ->
         config = load_config(
             f"generation: {{mode: {mode}, palette: {palette}, num_candidates: 5, random_seed: 27}}"
         )
-        first = generate(source, config=config)
-        second = generate(source, config=config)
+        first = generate(source, config=config, optimize=False)
+        second = generate(source, config=config, optimize=False)
         assert len(first.candidates) == 5
         assert first.best_candidate is not None and first.best_candidate.mode == mode
         assert first.best_candidate.fragment_ids[0] in preferred
@@ -199,19 +199,25 @@ def test_custom_fragment_and_hard_palette_restrictions() -> None:
     custom = template("[*:1]OC[*:2]", number=2).model_copy(update={"id": "custom-ether"})
     settings = load_config("generation: {mode: hybrid, num_candidates: 1}")
     allowed = Palette(id="only-custom", name="Only Custom", allowed_fragments=("custom-ether",))
-    chosen = generate(_line(), config=settings, palette=allowed, fragments=(custom,))
+    chosen = generate(
+        _line(), config=settings, optimize=False, palette=allowed, fragments=(custom,)
+    )
     assert chosen.best_candidate is not None
     assert chosen.best_candidate.fragment_ids == ("custom-ether",)
     assert "O" in chosen.best_candidate.molecule.report.canonical_smiles
     assert chosen.config.generation.palette == "only-custom"
 
     prohibited = allowed.model_copy(update={"banned_smarts": ("[O]",)})
-    fallback = generate(_line(), config=settings, palette=prohibited, fragments=(custom,))
+    fallback = generate(
+        _line(), config=settings, optimize=False, palette=prohibited, fragments=(custom,)
+    )
     assert fallback.best_candidate is not None
     assert fallback.best_candidate.fragment_ids == ()
     assert "O" not in fallback.best_candidate.molecule.report.canonical_smiles
     oxygen_only = allowed.model_copy(update={"policy": MoleculePolicy(allowed_elements=("O", "H"))})
-    infeasible = generate(_line(), config=settings, palette=oxygen_only, fragments=(custom,))
+    infeasible = generate(
+        _line(), config=settings, optimize=False, palette=oxygen_only, fragments=(custom,)
+    )
     assert infeasible.status == "infeasible"
     assert infeasible.diagnostics[-1].code == "palette_infeasible"
 

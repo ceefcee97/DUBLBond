@@ -2,9 +2,9 @@
 
 **Planning:** complete (nine confirmed phases; specification prepared).
 
-**Development:** M0 through M5 verified locally.
+**Development:** M0 through M6 verified locally.
 
-**Current milestone:** M6.
+**Current milestone:** M7.
 
 **Target:** v1.0.0 release candidate, owner-gated publication.
 
@@ -19,8 +19,8 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 | M2 | Direct generation on geometric fixtures | Verified | 11/11 manual fixtures, 64 tests per Windows Python. Local commit: dc6a5a7. |
 | M3 | SVG/raster preprocessing and graph construction | Verified | 46/46 known SVG topologies, 72/72 clean raster cases. Local commit: ada06ad. |
 | M4 | First end-to-end converter and real examples | Verified | 18/18 supported example runs, fresh offline wheel smoke. Local commit: 48619e5. |
-| M5 | Fragments, palettes and hybrid/scaffold modes | Verified | 42 curated templates, four palettes, and three seeded strategies. Local commit: Complete M5 fragments and generation modes. |
-| M6 | Metrics, optimization and candidate ranking | Not started | — |
+| M5 | Fragments, palettes and hybrid/scaffold modes | Verified | 42 curated templates, four palettes, and three seeded strategies. Local commit: 4a1e152. |
+| M6 | Metrics, optimization and candidate ranking | Verified | 124 tests per interpreter and positive held-out median. Local commit: Complete M6 scoring and bounded optimization. |
 | M7 | Full rendering and exports | Not started | — |
 | M8 | API, CLI, projects and libraries | Not started | — |
 | M9 | Offline GUI and graphical fragment editor | Not started | — |
@@ -69,10 +69,10 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 - [x] Multiple seeded candidates, informational plausibility; gate and commit.
 
 ### M6 — Optimization
-- [ ] Standardized visual metrics and depiction/topology/symmetry scores.
-- [ ] Ranking, connectivity window, diversity and complexity tie policy.
-- [ ] Anchored coordinate refinement, validated edit operators, greedy/beam.
-- [ ] Presets, budget/cancellation, benchmark calibration and holdout results; gate and commit.
+- [x] Standardized visual metrics and depiction/topology/symmetry scores.
+- [x] Ranking, connectivity window, diversity and complexity tie policy.
+- [x] Anchored coordinate refinement, validated edit operators, greedy/beam.
+- [x] Presets, budget/cancellation, benchmark calibration and holdout results; gate and commit.
 
 ### M7 — Rendering and exports
 - [ ] Art/conventional layouts, skeletal/condensed/expanded H, aromatic styles.
@@ -102,7 +102,7 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 
 ## Current task
 
-Implement M6 standardized geometry and rendering metrics, validated bounded search, and reproducible ranking.
+Implement M7 rendering controls, complete chemical and artwork exports, visual checks, and serialization verification.
 
 ## Verification log (append actual results)
 
@@ -124,9 +124,11 @@ Implement M6 standardized geometry and rendering metrics, validated bounded sear
 
 | 2026-12-10 | M5 fragment engine | Windows Python 3.12.14 and 3.13.5 pytest, Ruff and mypy. `python -m benchmarks.fragment_evidence --output benchmarks/artifacts/m5/final` and actual Typer fallback smoke. | 117 tests passed per interpreter. All 42 templates attached and sanitized. Verified multi-bond caps, selected atom stereo, repeated instances, custom inclusion and restrictions, all three seeded modes, and five real example sets. The peptide example retained its artistic SVG and verified conventional MOL. | `benchmarks/artifacts/m5/final/`, ADR 0006 |
 
+| 2026-12-11 | M6 scoring and optimization | `python -m pytest -q` on Windows Python 3.12.14 and 3.13.5, Ruff and mypy; `python -m benchmarks.optimization --output benchmarks/artifacts/m6/comparison-final.json`. | 124 tests passed per interpreter. Compared direct, coordinates only, greedy, beam, and hybrid/beam on 13 originals. Median held-out improvements over direct were +5.35, +5.42, +5.42 and +5.35 points respectively. Verified score bounds, source-frame comparison, pure reranking, shared budgets, partial cancellation, and deterministic repeats. | `benchmarks/artifacts/m6/comparison-final.json` |
+
 ## Benchmark log
 
-M3 topology comparison used the original corpus manifest v1 with 50 designs, a fixed calibration/holdout assignment, and a preregistered clean raster set. The file-level topology observations, actual dependency versions, and elapsed measurements are in benchmarks/artifacts/m3/topology.json. M4 added 18 direct generation cases with seed 42 and hydrocarbon outline settings in benchmarks/artifacts/m4/verified/baseline.json. Scoring, optimization evaluation budgets, and peak RSS remain pending for their respective benchmarks.
+M3 topology comparison used the original corpus manifest v1 with 50 designs, a fixed calibration/holdout assignment, and a preregistered clean raster set. The file-level topology observations, actual dependency versions, and elapsed measurements are in benchmarks/artifacts/m3/topology.json. M4 added 18 direct generation cases with seed 42 and hydrocarbon outline settings in benchmarks/artifacts/m4/verified/baseline.json. M6 added a fixed-bound, seed-42 comparison of 13 calibration and holdout originals. Actual scores and work counts are recorded in benchmarks/artifacts/m6/comparison-final.json. M10 still owns the full release benchmark and independent platform measurements.
 
 ## Open feasibility questions and blockers
 
@@ -150,6 +152,7 @@ M0 resolved the local feasibility questions above. Native Linux/macOS CI and lat
 - [0004. Raster pixel topology and reflected geometry](docs/decisions/0004-m3-topology.md)
 - [0005. Direct converter baseline](docs/decisions/0005-m4-baseline.md)
 - [0006. Local fragment assembly](docs/decisions/0006-m5-fragment-assembly.md)
+- [0007. Fixed-canvas scoring and bounded search](docs/decisions/0007-m6-search.md)
 
 ## Release authorization
 

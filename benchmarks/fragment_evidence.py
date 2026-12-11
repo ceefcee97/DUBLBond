@@ -38,14 +38,15 @@ def main(output: Path) -> None:
             result = generate(
                 file,
                 config=config,
+                optimize=False,
                 fragments=(fragment,),
                 palette=Palette(id="custom", name="Custom", allowed_fragments=("custom-ether",)),
             )
         elif case == "fused-and-ring":
             fused = PALETTES["aromatic"].model_copy(update={"allowed_fragments": ("naphthalene",)})
-            result = generate(file, config=config, palette=fused)
+            result = generate(file, config=config, optimize=False, palette=fused)
         else:
-            result = generate(file, config=config)
+            result = generate(file, config=config, optimize=False)
         assert result.best_candidate is not None and result.best_candidate.fragment_ids
         candidate = result.best_candidate
         directory = output / case

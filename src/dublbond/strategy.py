@@ -5,6 +5,7 @@ from math import dist, exp
 
 from rdkit import Chem
 
+from .budget import Budget
 from .chemistry import MoleculePolicy, MoleculeValidationError, build_molecule
 from .config import GenerationSettings, derive_seed
 from .fragments import CompiledFragment, FragmentError
@@ -80,6 +81,7 @@ def _template_order(
     palette: Palette,
     settings: GenerationSettings,
     custom_ids: set[str],
+    budget: Budget | None = None,
     *,
     has_ring: bool,
 ) -> list[CompiledFragment]:
@@ -114,10 +116,15 @@ def generate_candidates(
     library: tuple[CompiledFragment, ...],
     *,
     custom_ids: set[str],
+    budget: Budget | None = None,
 ) -> tuple[tuple[Outline, ...], tuple[Diagnostic, ...]]:
     """Build seeded candidates and apply the palette after every possible graft."""
     policy = _policy(palette, settings)
     queries = palette_smarts(palette)
+    if budget is not None and not budget.consume():
+        raise GenerationInfeasible(
+            budget.reason or "cancelled", "Generation stopped before the first candidate."
+        )
     parent = generate_outline(
         source,
         resolution=settings.molecular_resolution,
@@ -157,6 +164,8 @@ def generate_candidates(
             for template in junctions:
                 if len(template.template.ports) != network.degree(node.id):
                     continue
+                if budget is not None and not budget.consume():
+                    break
                 try:
                     candidate = graft_junction(parent, template, node.id, policy)
                 except (FragmentError, MoleculeValidationError):
@@ -179,6 +188,8 @@ def generate_candidates(
             break
         for template in templates:
             if len(candidates) >= settings.num_candidates or attempts >= max_attempts:
+                break
+            if budget is not None and not budget.consume():
                 break
             attempts += 1
             if (
@@ -208,7 +219,11 @@ def generate_candidates(
             candidates.append(_with_plausibility(replace(candidate, mode=settings.mode)))
 
     diagnostics = []
-    if len(candidates) < settings.num_candidates and baseline is not None:
+    if baseline is not None and (
+        len(candidates) < settings.num_candidates or settings.num_candidates > 1
+    ):
+        if len(candidates) >= settings.num_candidates:
+            candidates.pop()
         candidates.append(_with_plausibility(baseline))
         if settings.mode != "outline" and len(candidates) == 1:
             diagnostics.append(

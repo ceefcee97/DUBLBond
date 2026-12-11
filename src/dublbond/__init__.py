@@ -11,8 +11,12 @@ if TYPE_CHECKING:
     from .api import export_artwork as export_artwork
     from .api import export_molecule as export_molecule
     from .api import generate as generate
+    from .api import optimize_candidates as optimize_candidates
     from .api import preprocess_image as preprocess_image
+    from .api import rank_candidates as rank_candidates
     from .api import render_molecule as render_molecule
+    from .api import rerank_candidates as rerank_candidates
+    from .api import score_candidate as score_candidate
     from .api import validate_molecule as validate_molecule
 
 _RUNTIME_API = {
@@ -21,6 +25,10 @@ _RUNTIME_API = {
     "export_molecule",
     "generate",
     "preprocess_image",
+    "score_candidate",
+    "rank_candidates",
+    "rerank_candidates",
+    "optimize_candidates",
     "render_molecule",
     "validate_molecule",
 }
@@ -48,6 +56,10 @@ __all__ = [
     "export_molecule",
     "generate",
     "preprocess_image",
+    "score_candidate",
+    "rank_candidates",
+    "rerank_candidates",
+    "optimize_candidates",
     "render_molecule",
     "validate_molecule",
 ]

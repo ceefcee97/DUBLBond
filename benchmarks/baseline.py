@@ -45,7 +45,7 @@ def measure(corpus: Path, output: Path) -> None:
             target = subdir / f"input{input_path.suffix}"
             target.write_bytes(input_path.read_bytes())
             start = perf_counter()
-            result = generate(target, config=config)
+            result = generate(target, config=config, optimize=False)
             candidate = result.best_candidate
             if candidate is None:
                 raise RuntimeError(f"{target} produced no valid outline: {result.diagnostics}")

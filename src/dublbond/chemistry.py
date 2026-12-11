@@ -1,7 +1,7 @@
 """Build RDKit molecules from ordered graphs and enforce hard chemistry rules."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Literal
 
@@ -69,7 +69,7 @@ class BuiltMolecule:
     report: ValidationReport
     atom_indices: Mapping[str, int]
     bond_indices: Mapping[str, int]
-    _mol: Chem.Mol
+    _mol: Chem.Mol = field(compare=False, repr=False)
 
     def as_rdkit(self) -> Chem.Mol:
         """Return an editable RDKit copy without exposing the stored molecule."""

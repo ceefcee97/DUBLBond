@@ -90,6 +90,8 @@ def generate_command(
     resolution: Annotated[float | None, typer.Option("--resolution")] = None,
     max_atoms: Annotated[int | None, typer.Option("--max-atoms")] = None,
     candidates: Annotated[int | None, typer.Option("--candidates")] = None,
+    effort: Annotated[str | None, typer.Option("--effort")] = None,
+    evaluation_budget: Annotated[int | None, typer.Option("--evaluation-budget")] = None,
     seed: Annotated[int | None, typer.Option("--seed")] = None,
     connectivity: Annotated[str | None, typer.Option("--connectivity")] = None,
     formats: Annotated[
@@ -114,6 +116,10 @@ def generate_command(
         values["generation"].update(
             {key: value for key, value in overrides.items() if value is not None}
         )
+        if effort is not None:
+            values["optimization"]["effort"] = effort
+        if evaluation_budget is not None:
+            values["optimization"]["evaluation_budget"] = evaluation_budget
         if formats is not None:
             values["export"]["formats"] = tuple(item.strip().lower() for item in formats.split(","))
         if debug is not None:
@@ -164,8 +170,20 @@ def generate_command(
                     "status": result.status,
                     "smiles": smiles,
                     "requested_count": config.generation.num_candidates,
+                    "score": (
+                        result.search.candidates[0].score.model_dump(mode="json")
+                        if result.search and result.search.candidates
+                        else None
+                    ),
                     "returned_count": len(result.candidates),
                     "seed": config.generation.random_seed,
+                    "search": None
+                    if result.search is None
+                    else {
+                        "evaluations": result.search.discrete_evaluations,
+                        "coordinate_evaluations": result.search.coordinate_evaluations,
+                        "termination": result.search.termination,
+                    },
                     "files": sorted(payloads),
                     "diagnostics": [
                         item.model_dump(mode="json")
@@ -179,5 +197,7 @@ def generate_command(
             typer.echo(item.message, err=True)
         if smiles:
             typer.echo(smiles)
+    if result.status == "partial":
+        raise typer.Exit(3)
     if candidate is None:
         raise typer.Exit(1)

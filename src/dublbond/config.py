@@ -91,6 +91,22 @@ class OptimizationSettings(SchemaModel):
     weights: ScoreWeights = Field(default_factory=ScoreWeights)
     connectivity_preference_window: Annotated[float, Field(ge=0.0, le=100.0)] = 3.0
     diversity: Literal["both", "chemical", "artistic", "off"] = "both"
+    method: Literal["greedy", "beam"] = "beam"
+    beam_width: Annotated[int, Field(ge=1, le=100)] | None = None
+    iterations: Annotated[int, Field(ge=1, le=200)] | None = None
+    evaluation_budget: PositiveInt | None = None
+    coordinate_budget: Annotated[int, Field(ge=0)] | None = None
+    time_limit: Annotated[float, Field(gt=0)] | None = None
+
+    @model_validator(mode="after")
+    def check_custom_budget(self) -> Self:
+        if self.effort == "custom" and not all(
+            (self.beam_width, self.iterations, self.evaluation_budget)
+        ):
+            raise ValueError(
+                "Custom effort requires beam width, iterations, and an evaluation budget."
+            )
+        return self
 
 
 class RenderingSettings(SchemaModel):

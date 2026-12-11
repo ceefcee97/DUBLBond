@@ -21,3 +21,8 @@
 - 23:38 CST. All 18 original example and file-format combinations produced real artwork and molecule exports. Initial visual review showed a red close-contact marker and oversized atom labels. Turned off the annotation box, limited label size, and added small alternating offsets for near-straight raster outlines. Verified both Python suites and the fresh offline wheel CLI.
 - M5 troubleshooting. Corrected the expected identity in the repeated-port fixture after tracing which ether end received the methyl cap. Verified all 42 templates with actual attachments. A peptide-inspired art file again exposed the coordinate-dependent MOL stereo failure, so the CLI now retains the artwork and labels the verified conventional alternative.
 - 23:50 CST. Verified seeded outline, scaffold and hybrid modes and saved real linear, junction, fused, peptide-inspired and custom ether examples under benchmarks/artifacts/m5/final.
+
+## 2026-12-11 (America/Chicago)
+
+- M6 troubleshooting. The repeatability test compared RDKit wrapper addresses rather than molecule data. Changed value equality to use the ordered graph and validation data. Search now keeps expected rejected trial diagnostics out of ordinary CLI output and counts the trials in its ledger.
+- 00:04 CST. Both Windows Python suites passed 124 tests. The held-out hybrid/beam median improved by 5.35 points over the direct comparator. Saved measured scores, evaluation counts, timings and peak RSS under benchmarks/artifacts/m6.
