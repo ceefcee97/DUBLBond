@@ -10,7 +10,8 @@ import typer
 from . import __version__
 from .api import GenerationResult, generate
 from .config import Config, load_config
-from .output import artwork_bytes, molecule_bytes
+from .models import Diagnostic
+from .output import MoleculeExportError, artwork_bytes, molecule_bytes
 
 app = typer.Typer(help="Convert line art to validated molecular artwork.", no_args_is_help=True)
 
@@ -21,12 +22,15 @@ def version_command() -> None:
     typer.echo(__version__)
 
 
-def _payloads(result: GenerationResult, name: str) -> dict[str, bytes]:
+def _payloads(
+    result: GenerationResult, name: str
+) -> tuple[dict[str, bytes], tuple[Diagnostic, ...]]:
     candidate = result.best_candidate
     if candidate is None:
-        return {}
+        return {}, ()
     settings = result.config
     outputs = {}
+    diagnostics = []
     for format in settings.export.formats:
         if format in {"svg", "png"}:
             outputs[f"{name}.{format}"] = artwork_bytes(
@@ -34,15 +38,27 @@ def _payloads(result: GenerationResult, name: str) -> dict[str, bytes]:
             )
         elif format in {"mol", "smiles", "json"}:
             suffix = "smi" if format == "smiles" else format
-            outputs[f"{name}.{suffix}"] = molecule_bytes(
-                candidate,
-                format,
-                layout=settings.rendering.layout,
-                molfile_version=settings.export.molfile_version,
-            )
+            try:
+                outputs[f"{name}.{suffix}"] = molecule_bytes(
+                    candidate,
+                    format,
+                    layout=settings.rendering.layout,
+                    molfile_version=settings.export.molfile_version,
+                )
+            except MoleculeExportError as exc:
+                if format != "mol" or settings.rendering.layout != "artistic":
+                    raise
+                filename = f"{name}.conventional.mol"
+                outputs[filename] = molecule_bytes(candidate, "mol", layout="conventional")
+                diagnostics.append(
+                    Diagnostic(
+                        code="artistic_mol_unavailable",
+                        message=f"{exc} Saved the verified conventional MOL as {filename}.",
+                    )
+                )
         else:
             raise ValueError(f"Output format {format} requires a later export milestone.")
-    return outputs
+    return outputs, tuple(diagnostics)
 
 
 def _save_new(output: Path, payloads: dict[str, bytes]) -> None:
@@ -73,6 +89,7 @@ def generate_command(
     palette: Annotated[str | None, typer.Option("--palette")] = None,
     resolution: Annotated[float | None, typer.Option("--resolution")] = None,
     max_atoms: Annotated[int | None, typer.Option("--max-atoms")] = None,
+    candidates: Annotated[int | None, typer.Option("--candidates")] = None,
     seed: Annotated[int | None, typer.Option("--seed")] = None,
     connectivity: Annotated[str | None, typer.Option("--connectivity")] = None,
     formats: Annotated[
@@ -90,6 +107,7 @@ def generate_command(
             "palette": palette.replace("-", "_") if palette else None,
             "molecular_resolution": resolution,
             "max_heavy_atoms": max_atoms,
+            "num_candidates": candidates,
             "random_seed": seed,
             "connectivity": connectivity.replace("-", "_") if connectivity else None,
         }
@@ -122,7 +140,7 @@ def generate_command(
             with TemporaryDirectory(prefix=".dublbond-debug-", dir=output.parent) as directory:
                 temporary = Path(directory)
                 result = generate(image, config=config, debug_directory=temporary)
-                payloads = _payloads(result, image.stem)
+                payloads, export_diagnostics = _payloads(result, image.stem)
                 payloads.update(
                     (f"{image.stem}-debug/{path.name}", path.read_bytes())
                     for path in temporary.iterdir()
@@ -131,7 +149,7 @@ def generate_command(
                 _save_new(output, payloads)
         else:
             result = generate(image, config=config)
-            payloads = _payloads(result, image.stem)
+            payloads, export_diagnostics = _payloads(result, image.stem)
             _save_new(output, payloads)
     except (ValueError, OSError) as exc:
         typer.echo(str(exc), err=True)
@@ -149,12 +167,15 @@ def generate_command(
                     "returned_count": len(result.candidates),
                     "seed": config.generation.random_seed,
                     "files": sorted(payloads),
-                    "diagnostics": [item.model_dump(mode="json") for item in result.diagnostics],
+                    "diagnostics": [
+                        item.model_dump(mode="json")
+                        for item in (*result.diagnostics, *export_diagnostics)
+                    ],
                 }
             )
         )
     else:
-        for item in result.diagnostics:
+        for item in (*result.diagnostics, *export_diagnostics):
             typer.echo(item.message, err=True)
         if smiles:
             typer.echo(smiles)

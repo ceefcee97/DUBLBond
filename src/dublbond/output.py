@@ -19,6 +19,10 @@ type Layout = Literal["artistic", "conventional"]
 type MolVersion = Literal["V3000", "V2000"]
 
 
+class MoleculeExportError(ValueError):
+    """The selected chemical format could not safely represent the candidate."""
+
+
 def _layout(candidate: Outline, layout: Layout) -> Chem.Mol:
     mol = candidate.molecule.as_rdkit()
     if layout == "conventional":
@@ -68,7 +72,8 @@ def molecule_bytes(
     if format == "json":
         payload = {
             "schema_version": 1,
-            "mode": "outline",
+            "mode": candidate.mode,
+            "fragments": candidate.fragment_ids,
             "seed": candidate.seed,
             "molecule": candidate.molecule.graph.model_dump(mode="json"),
             "validation": report.model_dump(mode="json"),
@@ -86,8 +91,8 @@ def molecule_bytes(
         or molfile_version not in block.splitlines()[3]
         or Chem.MolToSmiles(restored, isomericSmiles=True) != report.canonical_smiles
     ):
-        raise ValueError(
-            "MOL export could not preserve molecular identity or the chosen MOL version."
+        raise MoleculeExportError(
+            "MOL export could not preserve identity or the requested version. Try conventional V3000 coordinates."
         )
     before, after = molecule.GetConformer(), restored.GetConformer()
     tolerance = 1e-4 if molfile_version == "V2000" else 1e-5
@@ -95,7 +100,7 @@ def molecule_bytes(
         dist(tuple(before.GetAtomPosition(i)), tuple(after.GetAtomPosition(i))) > tolerance
         for i in range(molecule.GetNumAtoms())
     ):
-        raise ValueError("MOL export exceeded the allowed coordinate precision loss.")
+        raise MoleculeExportError("MOL export exceeded the allowed coordinate precision loss.")
     return block.encode()
 
 

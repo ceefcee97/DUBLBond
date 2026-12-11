@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from itertools import accumulate, combinations, pairwise
 from math import atan2, cos, dist, hypot, isfinite, sin
 from types import MappingProxyType
+from typing import Literal
 
 from networkx.utils import UnionFind
 
@@ -43,6 +44,8 @@ class Outline:
     edge_traces: Mapping[str, EdgeTrace]
     changes: tuple[TopologyChange, ...]
     seed: int
+    mode: Literal["outline", "scaffold", "hybrid"] = "outline"
+    fragment_ids: tuple[str, ...] = ()
 
 
 class GenerationInfeasible(ValueError):

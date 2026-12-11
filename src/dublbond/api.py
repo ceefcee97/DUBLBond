@@ -6,16 +6,19 @@ from typing import Literal
 
 from .chemistry import validate_molecule as validate_molecule
 from .config import Config
-from .generation import GenerationInfeasible, Outline, generate_outline
+from .fragments import FragmentTemplate, compile_fragment
+from .generation import GenerationInfeasible, Outline
 from .geometry import GeometryGraph
 from .geometry_debug import write_geometry_debug
 from .graph_builder import build_geometry_graph as build_geometry_graph
+from .libraries import PALETTES, Palette, builtin_fragments
 from .models import Diagnostic
 from .output import export_artwork as export_artwork
 from .output import export_molecule as export_molecule
 from .output import render_molecule as render_molecule
 from .preprocessing import preprocess_image as preprocess_image
 from .preprocessing.models import GeometryDocument
+from .strategy import generate_candidates
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,20 +43,23 @@ def generate(
     *,
     config: Config | None = None,
     debug_directory: Path | None = None,
+    palette: Palette | None = None,
+    fragments: tuple[FragmentTemplate, ...] = (),
 ) -> GenerationResult:
-    """Convert SVG, PNG, or JPEG line art into a valid direct molecular outline.
-
-    The M4 baseline produces a single validated hydrocarbon candidate where
-    feasible. The planned hybrid mode uses this outline path at this milestone.
-    """
+    """Convert SVG, PNG, or JPEG line art into validated candidate structures."""
     config = config if config is not None else Config()
+    if palette is not None:
+        generation = config.generation.model_copy(update={"palette": palette.id})
+        config = config.model_copy(update={"generation": generation})
     settings = config.generation
-    if settings.mode == "scaffold":
-        raise ValueError(
-            "Scaffold generation requires the fragment milestone. Choose outline for this baseline."
-        )
-    if settings.palette not in {"hydrocarbon", "mixed_organic"}:
-        raise ValueError("This baseline supports the hydrocarbon and mixed_organic palettes.")
+    selected = palette if palette is not None else PALETTES.get(settings.palette)
+    if selected is None:
+        raise ValueError(f"Unknown palette {settings.palette}.")
+    stock = builtin_fragments()
+    custom = tuple(compile_fragment(template) for template in fragments)
+    ids = [fragment.template.id for fragment in (*stock, *custom)]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Fragment IDs must be unique across built-in and supplied templates.")
     debug = debug_directory if config.debug else None
     document = preprocess_image(source, config.preprocessing, debug_directory=debug)
     geometry = build_geometry_graph(document, config.geometry)
@@ -61,30 +67,15 @@ def generate(
         write_geometry_debug(geometry, debug)
     diagnostics = list(document.diagnostics)
     try:
-        candidate = generate_outline(
+        candidates, messages = generate_candidates(
             geometry,
-            max_heavy_atoms=settings.max_heavy_atoms,
-            resolution=settings.molecular_resolution,
-            connectivity=settings.connectivity,
-            seed=settings.random_seed,
+            settings,
+            selected,
+            (*custom, *stock),
+            custom_ids={item.id for item in fragments},
         )
     except GenerationInfeasible as exc:
         diagnostics.append(exc.diagnostic)
         return GenerationResult("infeasible", config, document, geometry, (), tuple(diagnostics))
-    if settings.mode == "hybrid":
-        diagnostics.append(
-            Diagnostic(
-                code="direct_baseline",
-                message="This baseline uses direct outline generation before fragment assembly.",
-            )
-        )
-    if settings.num_candidates > 1:
-        diagnostics.append(
-            Diagnostic(
-                code="candidate_shortfall",
-                message=f"The direct baseline returned 1 of {settings.num_candidates} requested candidates.",
-            )
-        )
-    return GenerationResult(
-        "completed", config, document, geometry, (candidate,), tuple(diagnostics)
-    )
+    diagnostics.extend(messages)
+    return GenerationResult("completed", config, document, geometry, candidates, tuple(diagnostics))

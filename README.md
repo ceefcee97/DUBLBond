@@ -13,7 +13,7 @@ uv sync --locked
 uv run dublbond generate drawing.svg --output results --formats svg,png,mol,smiles,json
 ```
 
-The current converter takes SVG, PNG, or JPEG line art and produces one validated direct carbon outline when the source fits the atom budget. It writes SVG and PNG artwork, an identity-checked V3000 MOL, canonical SMILES, and ordered graph JSON. To choose a different output folder or run configuration, use `dublbond generate --help`. For raster and geometry diagnostics, pass `--debug`.
+The current converter takes SVG, PNG, or JPEG line art and generates validated molecular candidates in outline, scaffold, or hybrid mode. It supplies four palette presets and accepts custom fragments through the Python API. The CLI writes the selected candidate as SVG and PNG artwork, identity-checked V3000 MOL, canonical SMILES, and ordered graph JSON. To choose a different output folder or run configuration, use `dublbond generate --help`. For raster and geometry diagnostics, pass `--debug`.
 
 ```python
 from dublbond import export_artwork, generate

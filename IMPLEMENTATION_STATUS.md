@@ -2,9 +2,9 @@
 
 **Planning:** complete (nine confirmed phases; specification prepared).
 
-**Development:** M0 through M4 verified locally.
+**Development:** M0 through M5 verified locally.
 
-**Current milestone:** M5.
+**Current milestone:** M6.
 
 **Target:** v1.0.0 release candidate, owner-gated publication.
 
@@ -18,8 +18,8 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 | M1 | Models, molecule builder and hard validation | Verified | 47 tests on each Windows interpreter. Local commit: 577078d. |
 | M2 | Direct generation on geometric fixtures | Verified | 11/11 manual fixtures, 64 tests per Windows Python. Local commit: dc6a5a7. |
 | M3 | SVG/raster preprocessing and graph construction | Verified | 46/46 known SVG topologies, 72/72 clean raster cases. Local commit: ada06ad. |
-| M4 | First end-to-end converter and real examples | Verified | 18/18 supported example runs, fresh offline wheel smoke. Local commit: Complete M4 working converter baseline. |
-| M5 | Fragments, palettes and hybrid/scaffold modes | Not started | — |
+| M4 | First end-to-end converter and real examples | Verified | 18/18 supported example runs, fresh offline wheel smoke. Local commit: 48619e5. |
+| M5 | Fragments, palettes and hybrid/scaffold modes | Verified | 42 curated templates, four palettes, and three seeded strategies. Local commit: Complete M5 fragments and generation modes. |
 | M6 | Metrics, optimization and candidate ranking | Not started | — |
 | M7 | Full rendering and exports | Not started | — |
 | M8 | API, CLI, projects and libraries | Not started | — |
@@ -63,10 +63,10 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 - [x] Baseline measurements and known limitations; gate and commit.
 
 ### M5 — Fragment and hybrid engine
-- [ ] Curated library, custom templates, validated port assembly and alignment.
-- [ ] Linear linkers, ring/fused/junction choices, component bridges.
-- [ ] Outline/scaffold/hybrid, four builtin palettes, custom rules.
-- [ ] Multiple seeded candidates, informational plausibility; gate and commit.
+- [x] Curated library, custom templates, validated port assembly and alignment.
+- [x] Linear linkers, ring/fused/junction choices, component bridges.
+- [x] Outline/scaffold/hybrid, four builtin palettes, custom rules.
+- [x] Multiple seeded candidates, informational plausibility; gate and commit.
 
 ### M6 — Optimization
 - [ ] Standardized visual metrics and depiction/topology/symmetry scores.
@@ -102,7 +102,7 @@ This tracker records executed verification and open gates. Read `PLAN.md` for fu
 
 ## Current task
 
-Implement M5 fragment templates, hard palette rules, attachment and capping, then integrate them into the three molecular generation strategies.
+Implement M6 standardized geometry and rendering metrics, validated bounded search, and reproducible ranking.
 
 ## Verification log (append actual results)
 
@@ -121,6 +121,8 @@ Implement M5 fragment templates, hard palette rules, attachment and capping, the
 | 2026-12-10 | M3 safe input and topology | `uv run --locked --no-sync pytest`, `mypy src/dublbond` on Windows Python 3.12.14 and 3.13.5. Ruff lint/format. `python -m benchmarks.fixtures.corpus` and isolated Skan 0.13.1 `python -m benchmarks.topology_report --compare-skan`. | 97 tests passed per interpreter. 46/46 SVGs with known topology and 72/72 clean raster variants matched. Skan matched 71/72 with one extra JPEG zigzag cycle. Actual debug SVG/JSON and masks generated. The full corpus contains 50 original SVGs and 400 raster variants. | `benchmarks/artifacts/m3/`, ADR 0004 |
 
 | 2026-12-10 | M4 working baseline | `uv run --locked --no-sync --python 3.13 pytest`, same for 3.12; Ruff and mypy. `python -m benchmarks.baseline --output benchmarks/artifacts/m4/verified`; `uv build --no-sources --offline`; fresh offline wheel install and `dublbond generate` on original butterfly SVG. | 102 tests passed on each Python. All 18 cases across six examples × three file types generated sanitized hydrocarbon molecules and real SVG, PNG, SMILES, MOL, and JSON. MOL readback validated identity and coordinates. Per-case mean source-to-bond distance 0.00085–0.00594 normalized units, elapsed 0.040–0.116 s including artifacts on this run. RDKit artwork reviewed. | `benchmarks/artifacts/m4/verified/`, `benchmarks/artifacts/m4/wheel-smoke/` |
+
+| 2026-12-10 | M5 fragment engine | Windows Python 3.12.14 and 3.13.5 pytest, Ruff and mypy. `python -m benchmarks.fragment_evidence --output benchmarks/artifacts/m5/final` and actual Typer fallback smoke. | 117 tests passed per interpreter. All 42 templates attached and sanitized. Verified multi-bond caps, selected atom stereo, repeated instances, custom inclusion and restrictions, all three seeded modes, and five real example sets. The peptide example retained its artistic SVG and verified conventional MOL. | `benchmarks/artifacts/m5/final/`, ADR 0006 |
 
 ## Benchmark log
 
@@ -147,6 +149,7 @@ M0 resolved the local feasibility questions above. Native Linux/macOS CI and lat
 - [0003. Absolute alkene stereo in an ordered graph](docs/decisions/0003-m1-stereochemical-identity.md)
 - [0004. Raster pixel topology and reflected geometry](docs/decisions/0004-m3-topology.md)
 - [0005. Direct converter baseline](docs/decisions/0005-m4-baseline.md)
+- [0006. Local fragment assembly](docs/decisions/0006-m5-fragment-assembly.md)
 
 ## Release authorization
 

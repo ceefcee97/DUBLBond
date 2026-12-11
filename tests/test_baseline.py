@@ -29,13 +29,14 @@ def test_convert_supported_sources_and_verify_real_exports(tmp_path: Path, forma
         source = buffer.getvalue()
     result = generate(source)
     assert result.status == "completed" and result.document.image.format == format
-    assert len(result.candidates) == 1
+    assert 1 <= len(result.candidates) <= result.config.generation.num_candidates
     candidate = result.best_candidate
     assert candidate is not None
     graph = candidate.molecule.graph
     assert candidate.molecule.report.valid
     assert candidate.molecule.report.heavy_atoms <= 250
-    assert {item.code for item in result.diagnostics} >= {"candidate_shortfall"}
+    if len(result.candidates) < result.config.generation.num_candidates:
+        assert {item.code for item in result.diagnostics} >= {"candidate_shortfall"}
     assert result.geometry.components == 1
     for suffix in ("svg", "png"):
         export_artwork(candidate, tmp_path / f"art.{suffix}")
@@ -85,7 +86,7 @@ def test_cli_writes_verified_files_and_does_not_replace_them(tmp_path: Path) -> 
     first = runner.invoke(app, args)
     assert first.exit_code == 0, first.output
     report = json.loads(first.stdout)
-    assert report["returned_count"] == 1 and report["seed"] == 81
+    assert 1 <= report["returned_count"] <= 20 and report["seed"] == 81
     assert (target / "source-debug" / "graph.svg").is_file()
     before = (target / "source.mol").read_bytes()
     assert runner.invoke(app, args).exit_code == 1

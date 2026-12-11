@@ -81,3 +81,5 @@ class ValidationReport(SchemaModel):
     net_charge: int | None = None
     radicals: int | None = None
     stereo: tuple[PotentialStereo, ...] = ()
+    plausibility_score: Annotated[float, Field(ge=0, le=100)] | None = None
+    plausibility_alerts: tuple[str, ...] = ()
