@@ -1,6 +1,6 @@
 # Development
 
-Use the committed uv and npm lockfiles. Run tests from the repository root unless a command specifies otherwise. Generated benchmark artifacts stay under `benchmarks/artifacts/`. Record release and benchmark evidence in `IMPLEMENTATION_STATUS.md` and work sessions in `WORK_LOG.md`.
+Use the committed uv and npm lockfiles. Run tests from the repository root unless a command specifies otherwise. Generated benchmark artifacts stay under `benchmarks/artifacts/`. Record relevant verification results with the change.
 
 ## Python
 

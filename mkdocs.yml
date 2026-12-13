@@ -1,5 +1,7 @@
 site_name: DUBLBond
 docs_dir: docs
+exclude_docs: |
+  /decisions/
 nav:
   - Development: development.md
   - Projects and local libraries: projects.md
