@@ -1,6 +1,6 @@
 # DUBLBond
 
-DUBLBond is in development. Its goal is to turn line art into RDKit-validated molecular graphs and separate artistic depictions. Artistic coordinates describe a drawing. Experimental stability and physical conformations are outside the project scope.
+In development. Turn line art into RDKit-validated molecular graphs and separate artistic depictions. Artistic coordinates describe a drawing. Experimental stability of compounds and physical conformations are outside the project scope.
 
 See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for verified behavior and open milestones. See [PLAN.md](PLAN.md) for the product specification.
 
