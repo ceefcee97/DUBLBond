@@ -27,6 +27,14 @@ if result.best_candidate is not None:
 
 Use a wheel with the compiled frontend and install its GUI extra. See the [local application guide](docs/gui.md) for launching, recovery, custom fragments, and batch exports.
 
+Open the bundled butterfly example to preview the traced drawing and see what each generation setting controls.
+
+![The DUBLBond preparation screen showing the traced butterfly and the settings guide](docs/images/butterfly-prepare.png)
+
+Compare two RDKit-validated molecule candidates generated from the same drawing.
+
+![The DUBLBond candidate gallery showing two butterfly-shaped molecule drawings side by side](docs/images/butterfly-candidates.png)
+
 ## Development
 
 DUBLBond targets Python 3.12 and 3.13 on Windows x64, Linux x64, and Apple Silicon macOS. The Python environment uses uv. Frontend development uses Node 24 and npm.
