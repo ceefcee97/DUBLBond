@@ -20,7 +20,6 @@ src/dublbond/gui/static/
 
 # Local planning, setup, and maintenance documents
 /PLAN.md
-/README.md
 /SECURITY.md
 /AGENTS.md
 /IMPLEMENTATION_STATUS.md
