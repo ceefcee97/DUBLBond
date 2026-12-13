@@ -12,6 +12,7 @@ import {
 } from "./api";
 import Viewer from "./viewer";
 import PreparationPreview from "./preparation";
+import PrepareGuide from "./prepare-guide";
 import LibraryEditor from "./library";
 import "./app.css";
 
@@ -568,253 +569,281 @@ function App() {
             {project && (
               <section className="panel" aria-labelledby="prepare-heading">
                 <h2 id="prepare-heading">Prepare and generate</h2>
-                <div className="controls">
-                  <label>
-                    Mode
-                    <select
-                      value={mode}
-                      onChange={(e) => setMode(e.target.value)}
-                    >
-                      <option value="hybrid">Hybrid</option>
-                      <option value="outline">Outline</option>
-                      <option value="scaffold">Scaffold</option>
-                    </select>
-                  </label>
-                  <label>
-                    Palette
-                    <select
-                      value={palette}
-                      onChange={(e) => setPalette(e.target.value)}
-                    >
-                      {palettes.map(({ id, name }) => (
-                        <option value={id} key={id}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Effort
-                    <select
-                      value={effort}
-                      onChange={(e) => setEffort(e.target.value)}
-                    >
-                      <option value="quick">Quick</option>
-                      <option value="standard">Standard</option>
-                      <option value="thorough">Thorough</option>
-                    </select>
-                  </label>
-                  <label>
-                    Seed
-                    <input
-                      inputMode="numeric"
-                      value={seed}
-                      onChange={(e) => setSeed(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Candidates
-                    <input
-                      type="number"
-                      min={1}
-                      value={count}
-                      onChange={(e) => setCount(e.target.valueAsNumber)}
-                    />
-                  </label>
-                  <button
-                    disabled={active || busy}
-                    onClick={() =>
-                      void task(async () =>
-                        setPrepared(
-                          await api<Preparation>(
-                            itemPath + "/preprocess",
-                            "POST",
-                            configured(),
-                          ),
-                        ),
-                      )
-                    }
-                  >
-                    Preview preparation
-                  </button>
-                  <button
-                    className="primary"
-                    disabled={active || busy}
-                    onClick={() =>
-                      void task(async () => {
-                        const started = await api<Job>(
-                          itemPath + "/generate",
-                          "POST",
-                          configured(),
-                        );
-                        sessionStorage.setItem(
-                          "dublbond-current-job",
-                          project.id + "/" + started.id,
-                        );
-                        setWorkingId(project.id);
-                        setJob(started);
-                      })
-                    }
-                  >
-                    Generate candidates
-                  </button>
-                </div>
-                <details>
-                  <summary>Advanced settings</summary>
-                  <label>
-                    Molecular resolution
-                    <input
-                      type="number"
-                      min={0}
-                      max={1}
-                      step={0.05}
-                      value={resolution}
-                      onChange={(event) =>
-                        setResolution(event.target.valueAsNumber)
-                      }
-                    />
-                  </label>
-                  <details>
-                    <summary>Configuration JSON</summary>
-                    <label>
-                      Configuration overrides
-                      <textarea
-                        rows={6}
-                        value={advanced}
-                        onChange={(event) => setAdvanced(event.target.value)}
-                      />
-                    </label>
+                <div className="prepare-layout">
+                  <div className="prepare-settings">
                     <div className="controls">
                       <label>
-                        Import configuration JSON
+                        Mode
+                        <select
+                          aria-describedby="prepare-help-mode"
+                          value={mode}
+                          onChange={(e) => setMode(e.target.value)}
+                        >
+                          <option value="hybrid">Hybrid</option>
+                          <option value="outline">Outline</option>
+                          <option value="scaffold">Scaffold</option>
+                        </select>
+                      </label>
+                      <label>
+                        Palette
+                        <select
+                          aria-describedby="prepare-help-palette"
+                          value={palette}
+                          onChange={(e) => setPalette(e.target.value)}
+                        >
+                          {palettes.map(({ id, name }) => (
+                            <option value={id} key={id}>
+                              {name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Effort
+                        <select
+                          aria-describedby="prepare-help-effort"
+                          value={effort}
+                          onChange={(e) => setEffort(e.target.value)}
+                        >
+                          <option value="quick">Quick</option>
+                          <option value="standard">Standard</option>
+                          <option value="thorough">Thorough</option>
+                        </select>
+                      </label>
+                      <label>
+                        Seed
                         <input
-                          type="file"
-                          accept=".json"
-                          onChange={(event) => {
-                            const file = event.target.files?.[0];
-                            if (file)
-                              void task(async () =>
-                                setAdvanced(await file.text()),
-                              );
-                          }}
+                          inputMode="numeric"
+                          aria-describedby="prepare-help-seed"
+                          value={seed}
+                          onChange={(e) => setSeed(e.target.value)}
+                        />
+                      </label>
+                      <label>
+                        Candidates
+                        <input
+                          type="number"
+                          min={1}
+                          aria-describedby="prepare-help-candidates"
+                          value={count}
+                          onChange={(e) => setCount(e.target.valueAsNumber)}
                         />
                       </label>
                       <button
+                        disabled={active || busy}
                         onClick={() =>
-                          void task(async () => saveConfig(configured()))
+                          void task(async () =>
+                            setPrepared(
+                              await api<Preparation>(
+                                itemPath + "/preprocess",
+                                "POST",
+                                configured(),
+                              ),
+                            ),
+                          )
                         }
                       >
-                        Save configuration
+                        Preview preparation
                       </button>
                       <button
-                        disabled={!project.config_json}
-                        onClick={() => setAdvanced(project.config_json ?? "{}")}
+                        className="primary"
+                        disabled={active || busy}
+                        onClick={() =>
+                          void task(async () => {
+                            const started = await api<Job>(
+                              itemPath + "/generate",
+                              "POST",
+                              configured(),
+                            );
+                            sessionStorage.setItem(
+                              "dublbond-current-job",
+                              project.id + "/" + started.id,
+                            );
+                            setWorkingId(project.id);
+                            setJob(started);
+                          })
+                        }
                       >
-                        Load last run configuration
+                        Generate candidates
                       </button>
                     </div>
-                  </details>
-                  <div className="controls">
-                    <label>
-                      Tracing
-                      <select
-                        value={trace}
-                        onChange={(e) => setTrace(e.target.value)}
-                      >
-                        <option value="centerline">Centerline</option>
-                        <option value="contour">Contour</option>
-                      </select>
-                    </label>
-                    <label>
-                      Trace detail
-                      <input
-                        type="number"
-                        min={0}
-                        max={1}
-                        step={0.05}
-                        value={detail}
-                        onChange={(e) => setDetail(e.target.valueAsNumber)}
-                      />
-                    </label>
-                    <label>
-                      Maximum heavy atoms
-                      <input
-                        type="number"
-                        min={1}
-                        value={atomLimit}
-                        onChange={(e) => setAtomLimit(e.target.valueAsNumber)}
-                      />
-                    </label>
-                    <label>
-                      Connectivity
-                      <select
-                        value={connectivity}
-                        onChange={(e) => setConnectivity(e.target.value)}
-                      >
-                        <option value="prefer_connected">
-                          Prefer connected
-                        </option>
-                        <option value="strict_connected">
-                          Require connected
-                        </option>
-                        <option value="preserve_components">
-                          Preserve components
-                        </option>
-                      </select>
-                    </label>
-                    <label>
-                      Visual weight
-                      <input
-                        type="number"
-                        min={0}
-                        step={0.05}
-                        value={score}
-                        onChange={(e) => setScore(e.target.valueAsNumber)}
-                      />
-                    </label>
-                  </div>
-                </details>
-                {job && (
-                  <div className="job" aria-live="polite">
-                    <p>
-                      Generation {job.status}
-                      {job.progress.stage ? " · " + job.progress.stage : ""}
-                      {job.progress.evaluations != null
-                        ? " · " + job.progress.evaluations + " evaluations"
-                        : ""}
-                    </p>
-                    {active && (
-                      <>
-                        <progress
-                          aria-label="Generation progress"
-                          value={job.progress.evaluations}
-                          max={job.progress.limit}
-                        />
-                        <button
-                          disabled={busy || job.status === "cancelling"}
-                          onClick={() =>
-                            void task(async () =>
-                              setJob(
-                                await api<Job>(
-                                  "/jobs/" + job.id + "/cancel",
-                                  "POST",
-                                ),
-                              ),
-                            )
+                    <details>
+                      <summary>Advanced settings</summary>
+                      <label>
+                        Molecular resolution
+                        <input
+                          type="number"
+                          min={0}
+                          max={1}
+                          step={0.05}
+                          aria-describedby="prepare-help-resolution"
+                          value={resolution}
+                          onChange={(event) =>
+                            setResolution(event.target.valueAsNumber)
                           }
-                        >
-                          Cancel generation
-                        </button>
-                      </>
-                    )}
-                    {job.diagnostics.map(({ message }, i) => (
-                      <p key={i}>{message}</p>
-                    ))}
+                        />
+                      </label>
+                      <details>
+                        <summary>Configuration JSON</summary>
+                        <label>
+                          Configuration overrides
+                          <textarea
+                            rows={6}
+                            aria-describedby="prepare-help-config"
+                            value={advanced}
+                            onChange={(event) =>
+                              setAdvanced(event.target.value)
+                            }
+                          />
+                        </label>
+                        <div className="controls">
+                          <label>
+                            Import configuration JSON
+                            <input
+                              type="file"
+                              accept=".json"
+                              onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                if (file)
+                                  void task(async () =>
+                                    setAdvanced(await file.text()),
+                                  );
+                              }}
+                            />
+                          </label>
+                          <button
+                            onClick={() =>
+                              void task(async () => saveConfig(configured()))
+                            }
+                          >
+                            Save configuration
+                          </button>
+                          <button
+                            disabled={!project.config_json}
+                            onClick={() =>
+                              setAdvanced(project.config_json ?? "{}")
+                            }
+                          >
+                            Load last run configuration
+                          </button>
+                        </div>
+                      </details>
+                      <div className="controls">
+                        <label>
+                          Tracing
+                          <select
+                            aria-describedby="prepare-help-tracing"
+                            value={trace}
+                            onChange={(e) => setTrace(e.target.value)}
+                          >
+                            <option value="centerline">Centerline</option>
+                            <option value="contour">Contour</option>
+                          </select>
+                        </label>
+                        <label>
+                          Trace detail
+                          <input
+                            type="number"
+                            min={0}
+                            max={1}
+                            step={0.05}
+                            aria-describedby="prepare-help-trace-detail"
+                            value={detail}
+                            onChange={(e) => setDetail(e.target.valueAsNumber)}
+                          />
+                        </label>
+                        <label>
+                          Maximum heavy atoms
+                          <input
+                            type="number"
+                            min={1}
+                            aria-describedby="prepare-help-heavy-atoms"
+                            value={atomLimit}
+                            onChange={(e) =>
+                              setAtomLimit(e.target.valueAsNumber)
+                            }
+                          />
+                        </label>
+                        <label>
+                          Connectivity
+                          <select
+                            aria-describedby="prepare-help-connectivity"
+                            value={connectivity}
+                            onChange={(e) => setConnectivity(e.target.value)}
+                          >
+                            <option value="prefer_connected">
+                              Prefer connected
+                            </option>
+                            <option value="strict_connected">
+                              Require connected
+                            </option>
+                            <option value="preserve_components">
+                              Preserve components
+                            </option>
+                          </select>
+                        </label>
+                        <label>
+                          Visual weight
+                          <input
+                            type="number"
+                            min={0}
+                            step={0.05}
+                            aria-describedby="prepare-help-visual-weight"
+                            value={score}
+                            onChange={(e) => setScore(e.target.valueAsNumber)}
+                          />
+                        </label>
+                      </div>
+                    </details>
                   </div>
-                )}
-                {prepared && (
-                  <PreparationPreview preparation={prepared} path={itemPath} />
-                )}
+                  <PrepareGuide />
+                  <div className="prepare-preview">
+                    {job && (
+                      <div className="job" aria-live="polite">
+                        <p>
+                          Generation {job.status}
+                          {job.progress.stage ? " · " + job.progress.stage : ""}
+                          {job.progress.evaluations != null
+                            ? " · " + job.progress.evaluations + " evaluations"
+                            : ""}
+                        </p>
+                        {active && (
+                          <>
+                            <progress
+                              aria-label="Generation progress"
+                              value={job.progress.evaluations}
+                              max={job.progress.limit}
+                            />
+                            <button
+                              disabled={busy || job.status === "cancelling"}
+                              onClick={() =>
+                                void task(async () =>
+                                  setJob(
+                                    await api<Job>(
+                                      "/jobs/" + job.id + "/cancel",
+                                      "POST",
+                                    ),
+                                  ),
+                                )
+                              }
+                            >
+                              Cancel generation
+                            </button>
+                          </>
+                        )}
+                        {job.diagnostics.map(({ message }, i) => (
+                          <p key={i}>{message}</p>
+                        ))}
+                      </div>
+                    )}
+                    {prepared && (
+                      <PreparationPreview
+                        preparation={prepared}
+                        path={itemPath}
+                      />
+                    )}
+                  </div>
+                </div>
               </section>
             )}
             {!!project?.runs.length && (

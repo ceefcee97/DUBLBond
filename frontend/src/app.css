@@ -242,3 +242,49 @@ summary {
 .viewport .artwork {
   margin: 0 auto;
 }
+
+.prepare-layout {
+  display: grid;
+  grid-template-areas: "settings" "guide" "preview";
+  gap: 1rem;
+}
+.prepare-settings {
+  grid-area: settings;
+  min-width: 0;
+}
+.prepare-preview {
+  grid-area: preview;
+  min-width: 0;
+}
+.prepare-guide {
+  grid-area: guide;
+  align-self: start;
+  padding: 1rem;
+  border: 1px solid #bdd2c6;
+  border-radius: 0.5rem;
+  background: #f1f7f4;
+}
+.prepare-guide h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+.prepare-guide dl {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.prepare-guide dt {
+  font-weight: 650;
+}
+.prepare-guide dd {
+  margin: 0.1rem 0 0;
+}
+@media (min-width: 57rem) {
+  .prepare-layout {
+    grid-template-areas: "settings guide" "preview guide";
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    grid-template-rows: auto 1fr;
+  }
+}

@@ -63,6 +63,7 @@ export default function PreparationPreview({
         <label>
           Preparation view
           <select
+            aria-describedby="prepare-help-view"
             value={view}
             onChange={(e) => {
               setPreview("");
@@ -80,6 +81,7 @@ export default function PreparationPreview({
         <label className="check">
           <input
             type="checkbox"
+            aria-describedby="prepare-help-features"
             checked={details}
             onChange={(e) => setDetails(e.target.checked)}
           />{" "}

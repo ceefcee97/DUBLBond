@@ -41,3 +41,8 @@
 - M10 platform and release status. The installed WSL inventory has only the stopped Docker Desktop distribution, and the Docker Linux engine is unavailable. No Git remote is configured. PyPI returned HTTP 404 for public dublbond metadata. Native Linux, native Apple Silicon, and owner name/IP and publication decisions remain open.
 - M10 browser and distribution troubleshooting. The first final browser command omitted the GUI environment suffix. Corrected the path and repeated all four workflows on each installed Windows interpreter. The Python 3.12 run logged a transient WinError 10054 during browser testing and all four checks still passed. Normalized trailing license whitespace, rebuilt the archives, and compared every packaged runtime file byte-for-byte with the tested wheel before regenerating SHA-256 sums.
 - 01:16 CST. Stopped after completing local release verification and preparing the local 1.0.0rc1 commit. The release gate remains pending native Linux and Apple Silicon execution and owner review. The wheel, source archive, and checksums are in dist/.
+
+## 2026-12-12 (America/Chicago)
+
+- 20:36 CST. Started the Prepare and generate help guide. Reviewed the visible controls and their configuration behavior before writing the explanations.
+- 20:40 CST. Finished the settings guide. Rebuilt the frontend and staged it for the local GUI launcher. Verified the desktop screenshot, narrow layout, and screen reader descriptions. Frontend lint, three unit tests, and five Chromium workflows passed.
